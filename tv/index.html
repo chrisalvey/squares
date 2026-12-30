@@ -10,50 +10,46 @@
 /* 1rem = 1/108 of the screen height, set by script, so any TV size looks the same.
    No flex gap, grid or newer CSS here: TV browsers can be many years old. */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#17142e;color:#fff;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700}
+html,body{height:100%;overflow:hidden;background:#fff;color:#17142e;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700}
 #stage{position:absolute;width:192rem;height:108rem;overflow:hidden}
 .slab{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400}
 .abs{position:absolute}.logo{object-fit:contain}
-#board{left:3rem;top:3rem;width:134rem;height:102rem}
-#away,#home{position:absolute;text-align:center;white-space:nowrap;overflow:hidden;border-radius:.8rem}
-#away{left:12rem;top:0;width:122rem;height:6rem;font-size:4rem;line-height:6rem}
-#home{left:0;top:12rem;width:6rem;height:90rem}
-#home span{position:absolute;left:-42rem;top:42rem;width:90rem;height:6rem;line-height:6rem;font-size:4rem;transform:rotate(-90deg)}
-#away .logo,#home .logo{width:5rem;height:5rem;vertical-align:middle;margin:-.6rem 1.4rem 0 0}
-.d{position:absolute;text-align:center;font-size:4rem;line-height:6rem;height:6rem;color:#fff}
-.d.row{height:9rem;line-height:9rem;width:6rem}
-.d.on{color:#17142e;background:#ffd23f;border-radius:.8rem}
+.disc{position:absolute;border-radius:50%;border:.4rem solid #fff}.disc img{display:block;width:66%;height:66%;margin:17%}
+.tm{top:2.8rem;width:40rem;height:14rem;border-radius:1.4rem;line-height:13rem;font-size:7.2rem;font-weight:800;padding-left:1.6rem;white-space:nowrap;overflow:hidden;box-shadow:inset 0 0 0 .2rem rgba(23,20,46,.15)}
+.tm .logo{width:7rem;height:7rem;vertical-align:middle;margin:-.8rem 1.2rem 0 0}.tm em{position:absolute;right:1.8rem;top:0;font-style:normal;font-size:12.4rem;line-height:14rem}
+#ta{left:3.6rem}#th{left:44.8rem}
+#clock{left:86rem;top:2.8rem;width:23rem;height:14rem;text-align:center;font-weight:800}
+#clock div{white-space:nowrap}#clock .t{line-height:7.6rem;padding-top:.6rem;height:8.2rem}#clock .u{line-height:5rem}
+#msg{left:110.2rem;top:2.8rem;width:78.2rem;height:14rem;border-radius:1.4rem;background:#17142e;color:#fff;overflow:hidden;white-space:nowrap}
+#msg .disc{left:2rem;top:1.2rem;width:11.6rem;height:11.6rem}#msg .s{position:absolute;top:.8rem;font-size:4rem;line-height:4rem;color:#ffd23f}
+#msg .b{position:absolute;top:3rem;line-height:10rem;font-weight:800;overflow:hidden;text-overflow:ellipsis}#msg .m{position:absolute;right:2.4rem;top:0;line-height:14rem;color:#ffd23f}
+#corner{left:3.6rem;top:18rem;width:8.8rem;height:6rem;border-radius:.8rem;overflow:hidden;text-align:center;font-size:2.8rem;line-height:3rem;font-weight:800}
+#cols{left:12.8rem;top:18rem;height:6rem;border-radius:.8rem}#rows{left:3.6rem;top:24.4rem;width:8.8rem;height:69.6rem;border-radius:.8rem}
+.d{position:absolute;text-align:center;font-size:5rem;line-height:6rem;height:6rem;border-radius:.8rem}
+#rows .d{left:0;width:8.8rem;height:6.6rem;line-height:6.6rem}
+.d.on{color:#17142e;background:#ffd23f}
 .d.set{animation:drop .5s ease-out}
 @keyframes drop{0%{transform:scale(2.6)}60%{transform:scale(.85)}100%{transform:scale(1)}}
-.c{position:absolute;width:12rem;height:8.8rem;border-radius:.7rem;text-align:center;color:#17142e;overflow:hidden;transition:opacity .8s}
-.c.no{background:#241f47}
-.c img{display:block;width:5.4rem;height:5.4rem;margin:.4rem auto 0}
-.c b{display:block;font-size:2.4rem;line-height:2.6rem;font-weight:800;padding:0 .4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.c b.sm{font-size:2rem;font-weight:700}
-.c i{position:absolute;right:0;top:0;background:#17142e;color:#ffd23f;font-style:normal;font-size:1.9rem;line-height:2.5rem;padding:0 .7rem;border-radius:0 0 0 .7rem}
+#cells{left:12.8rem;top:24.4rem}
+.c{position:absolute;height:6.6rem;border-radius:.8rem;overflow:hidden;background-color:#efedf6}
+.c img{position:absolute;left:.6rem;top:1.1rem;width:4.4rem;height:4.4rem}
+.c b{position:absolute;left:5.6rem;right:.2rem;top:0;line-height:6.6rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c i{position:absolute;right:0;top:0;background:#17142e;color:#fff;font-style:normal;font-size:2.2rem;line-height:2.6rem;padding:0 .7rem;border-radius:0 0 0 .8rem}
 .c.pop{animation:drop .6s ease-out}
-.dim .c{opacity:.42}.dim .c.past{opacity:.85}
-.dim .c.win{opacity:1;z-index:5;overflow:visible;animation:win 1.4s ease-in-out infinite;box-shadow:0 0 0 .7rem #fff,0 0 0 1.4rem #ffd23f,0 0 7rem 3rem rgba(255,210,63,.75)}
-.dim .c.no.win{background:#5a5480;color:#fff}.c .q{font-size:2.6rem;line-height:8.8rem}
-@keyframes win{0%,100%{transform:scale(1.5)}50%{transform:scale(1.72)}}
-#side{left:141rem;top:3rem;width:48rem;height:102rem}
-#title{font-size:3.4rem;line-height:4rem;height:4rem;color:#bdb6e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm{position:relative;height:9rem;border-radius:.8rem;margin-top:1rem;padding-left:10rem;font-size:4.4rem;line-height:9rem;white-space:nowrap}
-.tm .logo{position:absolute;left:1.5rem;top:1rem;width:7rem;height:7rem}.tm em{position:absolute;right:2rem;top:0;font-style:normal;font-size:6.6rem}
-#clock{font-size:3.4rem;line-height:5.4rem;height:5.4rem;text-align:center;color:#fff}
-#mid{position:relative;height:39.500rem;border-radius:1.2rem;text-align:center;overflow:hidden}
-#mid.now{background:#ffd23f;color:#17142e}#mid.join{background:#fff;color:#17142e}#mid.msg{background:#241f47}
-#mid h2{font-size:4.2rem;line-height:4.8rem;padding-top:1.6rem;font-weight:400}
-#mid .big{width:14rem;height:14rem;border-radius:50%;margin:1.200rem auto 0}#mid.now .big{box-shadow:0 0 0 .7rem #fff}#mid .big img{width:9.600rem;height:9.600rem;margin:2.200rem}
-#mid .who{font-size:5.4rem;line-height:6rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.5rem 1rem 0}
-#mid p{font-size:2.900rem;line-height:3.400rem;padding:.4rem 2rem 0}
-#mid .qr{width:23rem;height:23rem;margin:.6rem auto 0}#mid .qr svg{width:100%;height:100%;display:block}
-#mid .tall{padding-top:9rem}
-.r{position:relative;height:6.600rem;line-height:6.600rem;font-size:3rem;border-bottom:.2rem solid #3a3468;white-space:nowrap}
-.r .l{position:absolute;left:0;color:#bdb6e6}.r .s{position:absolute;left:8rem;width:9rem;text-align:center;color:#bdb6e6}
-.r .n{position:absolute;left:18rem;width:19.500rem;overflow:hidden;text-overflow:ellipsis}.r .n img{width:4.200rem;height:4.200rem;vertical-align:middle;margin-right:.8rem;margin-top:-.6rem}
-.r .m{position:absolute;right:0;color:#ffd23f}
-#pot{font-size:3rem;line-height:5rem;color:#bdb6e6}#pot b{color:#fff}
+/* Once a square is winning, only its row and column stay in full color. A white wash works in browsers without color-mix. */
+.c.soft{background-image:linear-gradient(rgba(255,255,255,.52),rgba(255,255,255,.52))}
+.c.win{background:#17142e!important;color:#ffd23f;z-index:5;box-shadow:0 0 0 .7rem #ffd23f,0 0 0 1.1rem #17142e;animation:win 1.6s ease-in-out infinite}
+@keyframes win{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+/* While squares are for sale the board narrows to make room for the QR code. */
+.join .c img{left:50%;margin-left:-1.8rem;top:.2rem;width:3.6rem;height:3.6rem}.join .c b{left:.2rem;top:3.7rem;line-height:2.8rem;text-align:center}
+#join{left:131.4rem;top:18rem;width:57rem;height:76rem;border-radius:1.4rem;background:#ffd23f;text-align:center;display:none}.join #join{display:block}
+#join h2{font-size:5.4rem;line-height:6rem;padding-top:2rem;font-weight:400}#join .qr{width:48rem;height:48rem;margin:1.4rem auto 1rem;border-radius:1rem;overflow:hidden;background:#fff}#join .qr svg{width:100%;height:100%;display:block}
+#join p{font-size:4rem;line-height:4.6rem}#join .url{line-height:5rem;white-space:nowrap}
+.p{position:absolute;top:95.2rem;width:45.3rem;height:9.8rem;border-radius:1.4rem;background:#fff;box-shadow:inset 0 0 0 .4rem #c9c4e0;white-space:nowrap;overflow:hidden}
+.p.done{background:#e9e7f3;box-shadow:none}.p.now{background:#ffd23f;box-shadow:none}
+.p .disc{left:1.2rem;top:1rem;width:7.8rem;height:7.8rem;border-width:.3rem}
+.p .s{position:absolute;top:.6rem;font-size:3.2rem;line-height:3.2rem}.p .b{position:absolute;top:3rem;line-height:6rem;font-weight:800;overflow:hidden;text-overflow:ellipsis}.p .m{position:absolute;right:2rem;top:0;line-height:9.8rem}
+#ruler{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:10rem;font-weight:800}#ruler.slab{font-weight:400}
 #over{left:0;top:0;width:100%;height:100%;z-index:20;display:none;text-align:center;color:#17142e;overflow:hidden}
 #over.on{display:block;animation:open .6s ease-out}@keyframes open{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
 #over h1{font-size:9rem;line-height:11rem;padding-top:8rem;font-weight:400}
@@ -62,18 +58,19 @@ html,body{height:100%;overflow:hidden;background:#17142e;color:#fff;font-family:
 #over .who{font-size:15rem;line-height:16rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1rem 6rem 0}
 #over .amt{font-size:11rem;line-height:13rem}
 .bit{position:absolute;top:-6rem;width:2.200rem;height:3.600rem;animation:fall 4s linear infinite}@keyframes fall{100%{transform:translateY(120rem) rotate(900deg)}}
-#ask{left:0;top:0;width:100%;height:100%;z-index:30;background:#17142e;text-align:center;padding-top:26rem;display:none}
+#ask{left:0;top:0;width:100%;height:100%;z-index:30;background:#17142e;color:#fff;text-align:center;padding-top:26rem;display:none}
 #ask h1{font-size:9rem;font-weight:400}#ask p{font-size:4rem;margin:2rem 0 4rem;color:#bdb6e6}
 #ask input,#ask button{font:inherit;font-size:8rem;height:14rem;border-radius:1.400rem;border:.6rem solid #ffd23f;vertical-align:middle}
 #ask input{width:44rem;text-align:center;text-transform:uppercase;letter-spacing:1.500rem;background:#fff;color:#17142e}#ask button{background:#ffd23f;color:#17142e;padding:0 5rem;margin-left:2rem;font-size:6rem}
 #ask button:focus,#ask input:focus{outline:.8rem solid #fff}#err{color:#ff8a70!important}
-#slow{left:141rem;bottom:.2rem;width:48rem;font-size:2.300rem;color:#ff8a70;text-align:center;display:none}
+#slow{left:0;top:105.3rem;width:100%;font-size:2.3rem;line-height:2.5rem;color:#b3261e;text-align:center;display:none}
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="board" class="abs"><div id="away"></div><div id="home"></div><div id="digits"></div><div id="cells"></div></div>
-  <div id="side" class="abs"><div id="title"></div><div id="ta" class="tm"></div><div id="th" class="tm"></div><div id="clock"></div><div id="mid"></div><div id="rows"></div><div id="pot"></div></div>
+  <div id="ta" class="abs tm"></div><div id="th" class="abs tm"></div><div id="clock" class="abs"></div><div id="msg" class="abs"></div>
+  <div id="corner" class="abs"><div></div><div></div></div><div id="cols" class="abs"></div><div id="rows" class="abs"></div><div id="cells" class="abs"></div>
+  <div id="join" class="abs"></div><div id="pays"></div><span id="ruler"></span>
   <div id="slow" class="abs">Can't get new scores right now. Still trying.</div>
   <div id="over" class="abs"></div>
   <form id="ask" class="abs"><h1 class="slab">Put squares on this TV</h1><p>Type the 4-letter game code. It's on the host's phone.</p><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Game code"><button>Show board</button><p id="err"></p></form>
@@ -82,18 +79,40 @@ html,body{height:100%;overflow:hidden;background:#17142e;color:#fff;font-family:
 <script src="../common.js"></script>
 <script>
 (function () {
-  var $ = function (i) { return document.getElementById(i); }, esc = SQ.esc, s = null, at = null, code = "", timer = 0, spin = 0, queue = [], showing = false, els = [], tops = [], sides = [];
+  var $ = function (i) { return document.getElementById(i); }, esc = SQ.esc, s = null, at = null, code = "", timer = 0, spin = 0, queue = [], showing = false, els = [], tops = [], sides = [], u = 1, sizes = {}, wide = null;
   function fit() {
-    var w = window.innerWidth, h = window.innerHeight, u = Math.min(w / 192, h / 108);
+    var w = window.innerWidth, h = window.innerHeight, x = Math.min(w / 192, h / 108); u = x;
     document.documentElement.style.fontSize = u + "px"; $("stage").style.left = (w - u * 192) / 2 + "px"; $("stage").style.top = (h - u * 108) / 2 + "px";
   }
   window.onresize = fit; fit();
   var i, e;
-  for (i = 0; i < 100; i++) { e = document.createElement("div"); e.className = "c no"; e.style.left = 12.1 + (i % 10) * 12.2 + "rem"; e.style.top = 12.1 + Math.floor(i / 10) * 9 + "rem"; $("cells").appendChild(e); els.push(e); }
+  for (i = 0; i < 100; i++) { e = document.createElement("div"); e.className = "c"; e.style.top = Math.floor(i / 10) * 7 + "rem"; $("cells").appendChild(e); els.push(e); }
   for (i = 0; i < 10; i++) {
-    e = document.createElement("div"); e.className = "d slab"; e.style.left = 12.1 + i * 12.2 + "rem"; e.style.top = "6rem"; e.style.width = "12rem"; $("digits").appendChild(e); tops.push(e);
-    e = document.createElement("div"); e.className = "d row slab"; e.style.left = "6rem"; e.style.top = 12 + i * 9 + "rem"; $("digits").appendChild(e); sides.push(e);
+    e = document.createElement("div"); e.className = "d slab"; $("cols").appendChild(e); tops.push(e);
+    e = document.createElement("div"); e.className = "d slab"; e.style.top = i * 7 + "rem"; $("rows").appendChild(e); sides.push(e);
   }
+  // Column spacing: 17.6rem normally, 11.7rem beside the QR code.
+  function spread(pitch) {
+    if (wide === pitch) return; wide = pitch;
+    for (var i = 0; i < 100; i++) { els[i].style.left = (i % 10) * pitch + "rem"; els[i].style.width = pitch - .4 + "rem"; }
+    for (i = 0; i < 10; i++) { tops[i].style.left = i * pitch + "rem"; tops[i].style.width = pitch - .4 + "rem"; }
+    $("cols").style.width = pitch * 10 - .4 + "rem";
+  }
+  // Width in rem of some text at a 1rem font size.
+  function span(text, slab) {
+    var k = (slab ? "s" : "b") + text;
+    if (!sizes[k]) { $("ruler").className = slab ? "slab" : ""; $("ruler").textContent = text; sizes[k] = $("ruler").offsetWidth / u / 10; }
+    return sizes[k];
+  }
+  // The biggest font size up to max that fits; below min the text is cut with an ellipsis instead.
+  function size(text, room, max, min, slab) { return Math.max(min, Math.min(max, Math.floor(room / (span(text, slab) || 1) * 9.9) / 10)); }
+  function disc(p) { return '<div class="disc" style="background:' + (p ? SQ.color(p.color) : "#fff") + '">' + img(p ? p.icon : "ghost") + "</div>"; }
+  // Icon, small line, big line and money, for the banner and the payout boxes.
+  function line(o, small, big, money, p) {
+    var left = p !== undefined ? o.icon : o.pad, ms = money ? size(money, o.cash, o.money, 2, true) : 0, room = o.width - left - 2 - (money ? span(money, true) * ms + o.pad : 0);
+    return (p !== undefined ? disc(p) : "") + '<div class="s" style="left:' + left + "rem;font-size:" + size(small, room, o.small, 2) + 'rem">' + esc(small) + '</div><div class="b" style="left:' + left + "rem;width:" + room + "rem;font-size:" + size(big, room, o.big, o.min) + 'rem">' + esc(big) + "</div>" + (money ? '<div class="m slab" style="font-size:' + ms + 'rem">' + money + "</div>" : "");
+  }
+  var BANNER = { width: 78.2, icon: 15.6, pad: 2.8, cash: 28, money: 8.8, small: 4, big: 8.6, min: 4.4 }, BOX = { width: 45.3, icon: 10.2, pad: 2.2, cash: 15, money: 5.2, small: 3.2, big: 5, min: 3 };
   function img(name) { return '<img src="../icons/' + esc(name) + '.svg" alt="">'; }
   function joinUrl() { return location.href.replace(/tv\/.*$/, "") + "?g=" + s.code; }
 
@@ -101,7 +120,7 @@ html,body{height:100%;overflow:hidden;background:#17142e;color:#fff;font-family:
     if (spin) return;
     for (var i = 0; i < 10; i++) {
       tops[i].textContent = s.cols ? s.cols[i] : "?"; sides[i].textContent = s.rows ? s.rows[i] : "?";
-      tops[i].className = "d slab" + (sq !== null && sq % 10 === i ? " on" : ""); sides[i].className = "d row slab" + (sq !== null && Math.floor(sq / 10) === i ? " on" : "");
+      tops[i].className = "d slab" + (sq !== null && sq % 10 === i ? " on" : ""); sides[i].className = "d slab" + (sq !== null && Math.floor(sq / 10) === i ? " on" : "");
     }
   }
   // The big moment: every number spins, then they land one at a time.
@@ -125,43 +144,63 @@ html,body{height:100%;overflow:hidden;background:#17142e;color:#fff;font-family:
     $("over").style.background = p ? SQ.color(p.color) : "#bdb6e6"; $("over").innerHTML = h + c; $("over").className = "abs on";
     setTimeout(function () { $("over").className = "abs"; $("over").innerHTML = ""; showing = false; celebrate(); }, 15000);
   }
+  function clock() {
+    var t = SQ.status(s), m = /^([\d:.]+) - (.+)$/.exec(t), a = m ? [m[1], { "1st": "1st quarter", "2nd": "2nd quarter", "3rd": "3rd quarter", "4th": "4th quarter", OT: "Overtime" }[m[2]] || m[2]] : t.split(", ");
+    if (a.length === 2) return '<div class="t" style="font-size:' + size(a[0], 22.5, 8.2, 3) + 'rem">' + esc(a[0]) + '</div><div class="u" style="font-size:' + size(a[1], 22.5, 4.8, 3) + 'rem">' + esc(a[1]) + "</div>";
+    return '<div style="line-height:14rem;font-size:' + size(t, 22.5, 6.4, 2.4) + 'rem">' + esc(t) + "</div>";
+  }
+  function banner(sq, now, by, n) {
+    var p, r;
+    if (!s.locked && n < 100) return line(BANNER, s.name, 100 - n + (n === 99 ? " square left" : " squares left"), SQ.money(s.price) + " each");
+    if (!s.locked) return line(BANNER, "Numbers are drawn when the host locks the board", "Every square is taken");
+    if (spin) return line(BANNER, "Here we go", "Drawing the numbers");
+    if (sq !== null && now) {
+      p = by[s.cells[sq]];
+      return p ? line(BANNER, "Winning now", p.name, SQ.money(now.cents), p) : line(BANNER, now.q < 4 ? "Unsold square, rolls over" : "Unsold square, last winner gets it", "Nobody", SQ.money(now.cents), null);
+    }
+    if (s.live.state === "post") {
+      r = s.results[3]; p = by[r.to];
+      return p ? line(BANNER, "Final winner", p.name, SQ.money(r.cents), p) : line(BANNER, s.name, "Game over");
+    }
+    return line(BANNER, "The numbers are set", "Find your squares");
+  }
+  function pay(r, by) {
+    var k = r.q - 1, p = by[r.to], cash = SQ.money(r.cents), full = SQ.QN[k], c = "p", h;
+    if (r.done) {
+      c += " done"; h = ["1st", "Half", "3rd", "Final"][k] + ", " + r.score[0] + "–" + r.score[1];
+      h = !s.locked ? line(BOX, h, full, cash) : p ? line(BOX, h, p.name, cash, p) : line(BOX, h, r.q < 4 ? "Rolls over" : "Unsold", cash, null);
+    } else if (r.now && s.locked) { c += " now"; h = line(BOX, s.live.resting ? "Up next" : "Playing now", full, cash); }
+    else h = line(BOX, "Still to come", full, cash);
+    return '<div class="' + c + '" style="left:' + (3.6 + k * 46.5) + 'rem">' + h + "</div>";
+  }
+  function put(el, h) { if (el.getAttribute("data-h") !== h) { el.innerHTML = h; el.setAttribute("data-h", h); } }
   function draw(old) {
-    var l = s.live, by = SQ.byId(s), tc = SQ.teamColors(l), n = SQ.sold(s), sq = spin || s.square === undefined ? null : s.square, now = SQ.current(s), tags = {}, i, r, p, k, el, cls, html;
-    $("ask").style.display = "none"; $("title").textContent = s.name;
-    $("away").style.background = tc.away; $("away").style.color = tc.awayInk; $("away").innerHTML = '<span class="slab">' + SQ.logo(l.away) + esc(l.away.name) + "</span>";
-    $("home").style.background = tc.home; $("home").style.color = tc.homeInk; $("home").innerHTML = '<span class="slab">' + SQ.logo(l.home) + esc(l.home.name) + "</span>";
-    $("ta").style.background = tc.away; $("ta").style.color = tc.awayInk; $("ta").innerHTML = SQ.logo(l.away) + esc(l.away.abbr) + '<em class="slab">' + (l.state === "pre" ? "" : l.away.score) + "</em>";
-    $("th").style.background = tc.home; $("th").style.color = tc.homeInk; $("th").innerHTML = SQ.logo(l.home) + esc(l.home.abbr) + '<em class="slab">' + (l.state === "pre" ? "" : l.home.score) + "</em>";
-    $("clock").textContent = SQ.status(s);
+    var l = s.live, by = SQ.byId(s), tc = SQ.teamColors(l), n = SQ.sold(s), sq = spin || s.square === undefined ? null : s.square, now = SQ.current(s), join = !s.locked && n < 100, tags = {}, i, p, el, cls, html, h, url;
+    function paint(id, bg, ink) { $(id).style.background = bg; $(id).style.color = ink; }
+    function team(id, t) { put($(id), SQ.logo(t) + (l.state === "pre" ? '<span style="font-size:' + size(t.name, 27.5, 7.2, 3) + 'rem">' + esc(t.name) + "</span>" : '<span style="font-size:' + size(t.abbr, 9, 7.2, 3) + 'rem">' + esc(t.abbr) + '</span><em class="slab">' + t.score + "</em>")); }
+    $("ask").style.display = "none"; $("stage").className = join ? "join" : ""; spread(join ? 11.7 : 17.6);
+    paint("ta", tc.away, tc.awayInk); paint("cols", tc.away, tc.awayInk); team("ta", l.away); paint("th", tc.home, tc.homeInk); paint("rows", tc.home, tc.homeInk); team("th", l.home);
+    put($("corner"), '<div style="background:' + tc.away + ";color:" + tc.awayInk + '">' + esc(l.away.abbr) + '</div><div style="background:' + tc.home + ";color:" + tc.homeInk + '">' + esc(l.home.abbr) + "</div>");
+    put($("clock"), clock()); put($("msg"), banner(sq, now, by, n));
     drawDigits(sq);
     for (i = 0; i < 4; i++) if (s.results[i].idx !== null) tags[s.results[i].idx] = (tags[s.results[i].idx] ? tags[s.results[i].idx] + " " : "") + SQ.QS[i];
-    $("cells").className = sq !== null ? "dim" : "";
     for (i = 0; i < 100; i++) {
-      p = by[s.cells[i]]; el = els[i]; cls = "c" + (p ? "" : " no") + (i === sq ? " win" : tags[i] ? " past" : "") + (old && old.code === s.code && p && !old.cells[i] ? " pop" : "");
-      html = (p ? img(p.icon) + (p.name.length > 10 ? '<b class="sm">' : "<b>") + esc(p.name) + "</b>" : i === sq ? '<b class="q">Unsold</b>' : "") + (tags[i] ? "<i>" + tags[i] + "</i>" : "");
-      if (el.className !== cls) el.className = cls; el.style.background = p ? SQ.color(p.color) : ""; if (el.getAttribute("data-h") !== html) { el.innerHTML = html; el.setAttribute("data-h", html); }
+      p = by[s.cells[i]]; el = els[i];
+      cls = "c" + (i === sq ? " win" : sq !== null && !tags[i] && i % 10 !== sq % 10 && Math.floor(i / 10) !== Math.floor(sq / 10) ? " soft" : "") + (old && old.code === s.code && p && !old.cells[i] ? " pop" : "");
+      html = (p ? img(p.icon) + '<b style="' + (tags[i] && !join ? "top:1.1rem;" : "") + "font-size:" + (join ? size(p.name, 10.8, 2.6, 1.8) : size(p.name, 11.3, 3.2, 2.2)) + 'rem">' + esc(p.name) + "</b>" : i === sq ? '<b style="left:0;right:0;text-align:center;font-size:3.2rem">Unsold</b>' : "") + (tags[i] ? "<i>" + tags[i] + "</i>" : "");
+      if (el.className !== cls) el.className = cls; el.style.backgroundColor = p ? SQ.color(p.color) : ""; put(el, html);
     }
-    var mid = $("mid"), h = "", mc = "msg";
-    if (!s.locked && n < 100) { mc = "join"; h = '<h2 class="slab">Get your squares</h2><div class="qr">' + SQ.qr(joinUrl()) + "</div><p>Scan with your phone. " + SQ.money(s.price) + " each, " + (100 - n) + " left.</p><p>" + esc(joinUrl().replace(/^https?:\/\//, "")) + "</p>"; }
-    else if (!s.locked) h = '<h2 class="slab tall">Every square is taken</h2><p>The numbers are drawn when the host locks the board.</p>';
-    else if (spin) h = '<h2 class="slab tall">Drawing the numbers</h2>';
-    else if (sq !== null && now) {
-      mc = "now"; p = by[s.cells[sq]]; h = '<h2 class="slab">Winning now</h2>';
-      h += p ? '<div class="big" style="background:' + SQ.color(p.color) + '">' + img(p.icon) + '</div><div class="who">' + esc(p.name) + "</div><p>gets " + SQ.money(now.cents) + " " + SQ.IF[now.q - 1] + "</p>"
-        : '<div class="big" style="background:#fff">' + img("ghost") + '</div><div class="who">Nobody</div><p>' + SQ.money(now.cents) + (now.q < 4 ? " would roll to the next quarter" : " would go to the last quarter's winner") + "</p>";
-    } else if (l.state === "post") {
-      r = s.results[3]; p = by[r.to];
-      if (p) { mc = "now"; h = '<h2 class="slab">Final winner</h2><div class="big" style="background:' + SQ.color(p.color) + '">' + img(p.icon) + '</div><div class="who">' + esc(p.name) + "</div><p>wins " + SQ.money(r.cents) + "</p>"; }
-      else h = '<h2 class="slab tall">Game over</h2>';
-    } else h = '<h2 class="slab tall">The numbers are set</h2><p>Find your squares. Kickoff is next.</p>';
-    if (mid.getAttribute("data-h") !== h) { mid.innerHTML = h; mid.setAttribute("data-h", h); } mid.className = mc;
-    h = "";
-    for (k = 0; k < 4; k++) {
-      r = s.results[k]; p = by[r.to];
-      h += '<div class="r"><span class="l">' + SQ.QS[k] + '</span><span class="s">' + (r.done ? r.score[0] + "–" + r.score[1] : "") + '</span><span class="n">' + (r.done && s.locked ? (p ? img(p.icon) + esc(p.name) : r.q < 4 ? "Rolls over" : "Unsold") : "") + '</span><span class="m">' + SQ.money(r.cents) + "</span></div>";
+    if (join) {
+      url = joinUrl().replace(/^https?:\/\//, "");
+      put($("join"), '<h2 class="slab">Get your squares</h2><div class="qr">' + SQ.qr(joinUrl()) + "</div><p>Scan with your phone, or go to</p><p class=\"url\" style=\"font-size:" + size(url, 53, 4.4, 2) + 'rem">' + esc(url) + "</p>");
     }
-    $("rows").innerHTML = h; $("pot").innerHTML = "Pot <b>" + SQ.money(n * s.price) + "</b> from " + n + " squares";
+    h = ""; for (i = 0; i < 4; i++) h += pay(s.results[i], by);
+    put($("pays"), h);
   }
+  // Text is measured to fit, so measure again once the real fonts arrive. The timers cover browsers that can't say when.
+  function refit() { sizes = {}; if (s) draw(null); }
+  if (document.fonts && document.fonts.load) { document.fonts.load('800 20px "Barlow Condensed"').then(refit, refit); document.fonts.load('400 20px "Alfa Slab One"').then(refit, refit); }
+  setTimeout(refit, 3000); setTimeout(refit, 15000);
   function got(j) {
     at = j; $("slow").style.display = SQ.stale(j.same ? s : j, at) ? "block" : "none"; if (j.same) return;
     var old = s, i; s = j;
