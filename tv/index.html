@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squares on TV</title>
+<link rel="icon" href="../icons/american-football.svg">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* 1rem = 1/108 of the screen height, set by script, so any TV size looks the same.
+   No flex gap, grid or newer CSS here: TV browsers can be many years old. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#17142e;color:#fff;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700}
+#stage{position:absolute;width:192rem;height:108rem;overflow:hidden}
+.slab{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400}
+.abs{position:absolute}.logo{object-fit:contain}
+#board{left:3rem;top:3rem;width:134rem;height:102rem}
+#away,#home{position:absolute;text-align:center;white-space:nowrap;overflow:hidden;border-radius:.8rem}
+#away{left:12rem;top:0;width:122rem;height:6rem;font-size:4rem;line-height:6rem}
+#home{left:0;top:12rem;width:6rem;height:90rem}
+#home span{position:absolute;left:-42rem;top:42rem;width:90rem;height:6rem;line-height:6rem;font-size:4rem;transform:rotate(-90deg)}
+#away .logo,#home .logo{width:5rem;height:5rem;vertical-align:middle;margin:-.6rem 1.4rem 0 0}
+.d{position:absolute;text-align:center;font-size:4rem;line-height:6rem;height:6rem;color:#fff}
+.d.row{height:9rem;line-height:9rem;width:6rem}
+.d.on{color:#17142e;background:#ffd23f;border-radius:.8rem}
+.d.set{animation:drop .5s ease-out}
+@keyframes drop{0%{transform:scale(2.6)}60%{transform:scale(.85)}100%{transform:scale(1)}}
+.c{position:absolute;width:12rem;height:8.8rem;border-radius:.7rem;text-align:center;color:#17142e;overflow:hidden;transition:opacity .8s}
+.c.no{background:#241f47}
+.c img{display:block;width:5.4rem;height:5.4rem;margin:.4rem auto 0}
+.c b{display:block;font-size:2.4rem;line-height:2.6rem;font-weight:800;padding:0 .4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c b.sm{font-size:2rem;font-weight:700}
+.c i{position:absolute;right:0;top:0;background:#17142e;color:#ffd23f;font-style:normal;font-size:1.9rem;line-height:2.5rem;padding:0 .7rem;border-radius:0 0 0 .7rem}
+.c.pop{animation:drop .6s ease-out}
+.dim .c{opacity:.42}.dim .c.past{opacity:.85}
+.dim .c.win{opacity:1;z-index:5;overflow:visible;animation:win 1.4s ease-in-out infinite;box-shadow:0 0 0 .7rem #fff,0 0 0 1.4rem #ffd23f,0 0 7rem 3rem rgba(255,210,63,.75)}
+.dim .c.no.win{background:#5a5480;color:#fff}.c .q{font-size:2.6rem;line-height:8.8rem}
+@keyframes win{0%,100%{transform:scale(1.5)}50%{transform:scale(1.72)}}
+#side{left:141rem;top:3rem;width:48rem;height:102rem}
+#title{font-size:3.4rem;line-height:4rem;height:4rem;color:#bdb6e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{position:relative;height:9rem;border-radius:.8rem;margin-top:1rem;padding-left:10rem;font-size:4.4rem;line-height:9rem;white-space:nowrap}
+.tm .logo{position:absolute;left:1.5rem;top:1rem;width:7rem;height:7rem}.tm em{position:absolute;right:2rem;top:0;font-style:normal;font-size:6.6rem}
+#clock{font-size:3.4rem;line-height:5.4rem;height:5.4rem;text-align:center;color:#fff}
+#mid{position:relative;height:39.500rem;border-radius:1.2rem;text-align:center;overflow:hidden}
+#mid.now{background:#ffd23f;color:#17142e}#mid.join{background:#fff;color:#17142e}#mid.msg{background:#241f47}
+#mid h2{font-size:4.2rem;line-height:4.8rem;padding-top:1.6rem;font-weight:400}
+#mid .big{width:14rem;height:14rem;border-radius:50%;margin:1.200rem auto 0}#mid .big img{width:9.600rem;height:9.600rem;margin:2.200rem}
+#mid .who{font-size:5.4rem;line-height:6rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.5rem 1rem 0}
+#mid p{font-size:2.900rem;line-height:3.400rem;padding:.4rem 2rem 0}
+#mid .qr{width:23rem;height:23rem;margin:.6rem auto 0}#mid .qr svg{width:100%;height:100%;display:block}
+#mid .tall{padding-top:9rem}
+.r{position:relative;height:6.600rem;line-height:6.600rem;font-size:3rem;border-bottom:.2rem solid #3a3468;white-space:nowrap}
+.r .l{position:absolute;left:0;color:#bdb6e6}.r .s{position:absolute;left:8rem;width:9rem;text-align:center;color:#bdb6e6}
+.r .n{position:absolute;left:18rem;width:19.500rem;overflow:hidden;text-overflow:ellipsis}.r .n img{width:4.200rem;height:4.200rem;vertical-align:middle;margin-right:.8rem;margin-top:-.6rem}
+.r .m{position:absolute;right:0;color:#ffd23f}
+#pot{font-size:3rem;line-height:5rem;color:#bdb6e6}#pot b{color:#fff}
+#over{left:0;top:0;width:100%;height:100%;z-index:20;display:none;text-align:center;color:#17142e;overflow:hidden}
+#over.on{display:block;animation:open .6s ease-out}@keyframes open{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+#over h1{font-size:9rem;line-height:11rem;padding-top:8rem;font-weight:400}
+#over .big{width:40rem;height:40rem;margin:2rem auto 0;animation:bob 1.200s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-2.500rem) rotate(5deg)}}
+#over .big img{width:40rem;height:40rem}
+#over .who{font-size:15rem;line-height:16rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1rem 6rem 0}
+#over .amt{font-size:11rem;line-height:13rem}
+.bit{position:absolute;top:-6rem;width:2.200rem;height:3.600rem;animation:fall 4s linear infinite}@keyframes fall{100%{transform:translateY(120rem) rotate(900deg)}}
+#ask{left:0;top:0;width:100%;height:100%;z-index:30;background:#17142e;text-align:center;padding-top:26rem;display:none}
+#ask h1{font-size:9rem;font-weight:400}#ask p{font-size:4rem;margin:2rem 0 4rem;color:#bdb6e6}
+#ask input,#ask button{font:inherit;font-size:8rem;height:14rem;border-radius:1.400rem;border:.6rem solid #ffd23f;vertical-align:middle}
+#ask input{width:44rem;text-align:center;text-transform:uppercase;letter-spacing:1.500rem;background:#fff;color:#17142e}#ask button{background:#ffd23f;color:#17142e;padding:0 5rem;margin-left:2rem;font-size:6rem}
+#ask button:focus,#ask input:focus{outline:.8rem solid #fff}#err{color:#ff8a70!important}
+#slow{left:141rem;bottom:.2rem;width:48rem;font-size:2.300rem;color:#ff8a70;text-align:center;display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="board" class="abs"><div id="away"></div><div id="home"></div><div id="digits"></div><div id="cells"></div></div>
+  <div id="side" class="abs"><div id="title"></div><div id="ta" class="tm"></div><div id="th" class="tm"></div><div id="clock"></div><div id="mid"></div><div id="rows"></div><div id="pot"></div></div>
+  <div id="slow" class="abs">Can't get new scores right now. Still trying.</div>
+  <div id="over" class="abs"></div>
+  <form id="ask" class="abs"><h1 class="slab">Put squares on this TV</h1><p>Type the 4-letter game code. It's on the host's phone.</p><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Game code"><button>Show board</button><p id="err"></p></form>
+</div>
+<script src="../lib/qrcode.js"></script>
+<script src="../common.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, esc = SQ.esc, s = null, at = null, code = "", timer = 0, spin = 0, queue = [], showing = false, els = [], tops = [], sides = [];
+  function fit() {
+    var w = window.innerWidth, h = window.innerHeight, u = Math.min(w / 192, h / 108);
+    document.documentElement.style.fontSize = u + "px"; $("stage").style.left = (w - u * 192) / 2 + "px"; $("stage").style.top = (h - u * 108) / 2 + "px";
+  }
+  window.onresize = fit; fit();
+  var i, e;
+  for (i = 0; i < 100; i++) { e = document.createElement("div"); e.className = "c no"; e.style.left = 12.1 + (i % 10) * 12.2 + "rem"; e.style.top = 12.1 + Math.floor(i / 10) * 9 + "rem"; $("cells").appendChild(e); els.push(e); }
+  for (i = 0; i < 10; i++) {
+    e = document.createElement("div"); e.className = "d slab"; e.style.left = 12.1 + i * 12.2 + "rem"; e.style.top = "6rem"; e.style.width = "12rem"; $("digits").appendChild(e); tops.push(e);
+    e = document.createElement("div"); e.className = "d row slab"; e.style.left = "6rem"; e.style.top = 12 + i * 9 + "rem"; $("digits").appendChild(e); sides.push(e);
+  }
+  function img(name) { return '<img src="../icons/' + esc(name) + '.svg" alt="">'; }
+  function joinUrl() { return location.href.replace(/tv\/.*$/, "") + "?g=" + s.code; }
+
+  function drawDigits(sq) {
+    if (spin) return;
+    for (var i = 0; i < 10; i++) {
+      tops[i].textContent = s.cols ? s.cols[i] : "?"; sides[i].textContent = s.rows ? s.rows[i] : "?";
+      tops[i].className = "d slab" + (sq !== null && sq % 10 === i ? " on" : ""); sides[i].className = "d row slab" + (sq !== null && Math.floor(sq / 10) === i ? " on" : "");
+    }
+  }
+  // The big moment: every number spins, then they land one at a time.
+  function reveal() {
+    var all = tops.concat(sides), real = s.cols.concat(s.rows), n = 0, t = 0;
+    clearInterval(spin);
+    spin = setInterval(function () {
+      t++;
+      if (t > 25 && t % 6 === 0) { all[n].textContent = real[n]; all[n].className += " set"; n++; }
+      for (var i = n; i < 20; i++) all[i].textContent = Math.floor(Math.random() * 10);
+      if (n === 20) { clearInterval(spin); spin = 0; draw(null); }
+    }, 90);
+  }
+  function celebrate() {
+    if (showing || !queue.length) return;
+    var r = queue.shift(), p = SQ.byId(s)[r.to], h = "", c, i; showing = true;
+    for (i = 0; i < 36 && p; i++) h += '<div class="bit" style="left:' + Math.random() * 190 + "rem;background:" + SQ.color(i % 14) + ";animation-delay:-" + Math.random() * 4 + "s;animation-duration:" + (3 + Math.random() * 3) + 's"></div>';
+    c = '<h1 class="slab">' + (r.q === 4 ? "Final" : r.q === 2 ? "Halftime" : "End of the " + SQ.QN[r.q - 1]) + "</h1>";
+    if (p) c += '<div class="big">' + img(p.icon) + '</div><div class="who">' + esc(p.name) + '</div><div class="amt slab">wins ' + SQ.money(r.cents) + "</div>";
+    else c += '<div class="big">' + img("ghost") + '</div><div class="who">Nobody owns it</div><div class="amt slab" style="font-size:8rem">' + (r.q < 4 ? SQ.money(r.cents) + " rolls over" : "Host decides " + SQ.money(r.cents)) + "</div>";
+    $("over").style.background = p ? SQ.color(p.color) : "#bdb6e6"; $("over").innerHTML = h + c; $("over").className = "abs on";
+    setTimeout(function () { $("over").className = "abs"; $("over").innerHTML = ""; showing = false; celebrate(); }, 15000);
+  }
+  function draw(old) {
+    var l = s.live, by = SQ.byId(s), tc = SQ.teamColors(l), n = SQ.sold(s), sq = spin || s.square === undefined ? null : s.square, now = SQ.current(s), tags = {}, i, r, p, k, el, cls, html;
+    $("ask").style.display = "none"; $("title").textContent = s.name;
+    $("away").style.background = tc.away; $("away").style.color = tc.awayInk; $("away").innerHTML = '<span class="slab">' + SQ.logo(l.away) + esc(l.away.name) + "</span>";
+    $("home").style.background = tc.home; $("home").style.color = tc.homeInk; $("home").innerHTML = '<span class="slab">' + SQ.logo(l.home) + esc(l.home.name) + "</span>";
+    $("ta").style.background = tc.away; $("ta").style.color = tc.awayInk; $("ta").innerHTML = SQ.logo(l.away) + esc(l.away.abbr) + '<em class="slab">' + (l.state === "pre" ? "" : l.away.score) + "</em>";
+    $("th").style.background = tc.home; $("th").style.color = tc.homeInk; $("th").innerHTML = SQ.logo(l.home) + esc(l.home.abbr) + '<em class="slab">' + (l.state === "pre" ? "" : l.home.score) + "</em>";
+    $("clock").textContent = SQ.status(s);
+    drawDigits(sq);
+    for (i = 0; i < 4; i++) if (s.results[i].idx !== null) tags[s.results[i].idx] = (tags[s.results[i].idx] ? tags[s.results[i].idx] + " " : "") + SQ.QS[i];
+    $("cells").className = sq !== null ? "dim" : "";
+    for (i = 0; i < 100; i++) {
+      p = by[s.cells[i]]; el = els[i]; cls = "c" + (p ? "" : " no") + (i === sq ? " win" : tags[i] ? " past" : "") + (old && old.code === s.code && p && !old.cells[i] ? " pop" : "");
+      html = (p ? img(p.icon) + (p.name.length > 10 ? '<b class="sm">' : "<b>") + esc(p.name) + "</b>" : i === sq ? '<b class="q">Unsold</b>' : "") + (tags[i] ? "<i>" + tags[i] + "</i>" : "");
+      if (el.className !== cls) el.className = cls; el.style.background = p ? SQ.color(p.color) : ""; if (el.getAttribute("data-h") !== html) { el.innerHTML = html; el.setAttribute("data-h", html); }
+    }
+    var mid = $("mid"), h = "", mc = "msg";
+    if (!s.locked && n < 100) { mc = "join"; h = '<h2 class="slab">Get your squares</h2><div class="qr">' + SQ.qr(joinUrl()) + "</div><p>Scan with your phone. " + SQ.money(s.price) + " each, " + (100 - n) + " left.</p><p>" + esc(joinUrl().replace(/^https?:\/\//, "")) + "</p>"; }
+    else if (!s.locked) h = '<h2 class="slab tall">Every square is taken</h2><p>The numbers are drawn when the host locks the board.</p>';
+    else if (spin) h = '<h2 class="slab tall">Drawing the numbers</h2>';
+    else if (sq !== null && now) {
+      mc = "now"; p = by[s.cells[sq]]; h = '<h2 class="slab">Winning now</h2>';
+      h += p ? '<div class="big" style="background:' + SQ.color(p.color) + '">' + img(p.icon) + '</div><div class="who">' + esc(p.name) + "</div><p>gets " + SQ.money(now.cents) + " " + SQ.IF[now.q - 1] + "</p>"
+        : '<div class="big" style="background:#fff">' + img("ghost") + '</div><div class="who">Nobody</div><p>' + SQ.money(now.cents) + (now.q < 4 ? " would roll to the next quarter" : " would go to the last quarter's winner") + "</p>";
+    } else if (l.state === "post") {
+      r = s.results[3]; p = by[r.to];
+      if (p) { mc = "now"; h = '<h2 class="slab">Final winner</h2><div class="big" style="background:' + SQ.color(p.color) + '">' + img(p.icon) + '</div><div class="who">' + esc(p.name) + "</div><p>wins " + SQ.money(r.cents) + "</p>"; }
+      else h = '<h2 class="slab tall">Game over</h2>';
+    } else h = '<h2 class="slab tall">The numbers are set</h2><p>Find your squares. Kickoff is next.</p>';
+    if (mid.getAttribute("data-h") !== h) { mid.innerHTML = h; mid.setAttribute("data-h", h); } mid.className = mc;
+    h = "";
+    for (k = 0; k < 4; k++) {
+      r = s.results[k]; p = by[r.to];
+      h += '<div class="r"><span class="l">' + SQ.QS[k] + '</span><span class="s">' + (r.done ? r.score[0] + "–" + r.score[1] : "") + '</span><span class="n">' + (r.done && s.locked ? (p ? img(p.icon) + esc(p.name) : r.q < 4 ? "Rolls over" : "Unsold") : "") + '</span><span class="m">' + SQ.money(r.cents) + "</span></div>";
+    }
+    $("rows").innerHTML = h; $("pot").innerHTML = "Pot <b>" + SQ.money(n * s.price) + "</b> from " + n + " squares";
+  }
+  function got(j) {
+    at = j; $("slow").style.display = SQ.stale(j.same ? s : j, at) ? "block" : "none"; if (j.same) return;
+    var old = s, i; s = j;
+    if (old && old.code === s.code) {
+      if (!old.locked && s.locked) { spin = 1; draw(old); reveal(); }
+      else if (old.locked && !s.locked) { clearInterval(spin); spin = 0; draw(old); }
+      else draw(old);
+      // Celebrate only what we just saw happen, not old news after a reload.
+      if (s.locked && old.locked) for (i = 0; i < 4; i++) if (!old.results[i].done && s.results[i].done) queue.push(s.results[i]);
+      celebrate();
+    } else draw(null);
+  }
+  function load() {
+    clearTimeout(timer);
+    SQ.call("sq_state", { p_code: code, p_rev: s ? s.rev : null }, function (err, j, known) {
+      if (j) { SQ.store("tv", code); got(j); }
+      else if (known) { s = null; SQ.store("tv", null); ask(err); return; }
+      else if (s) $("slow").style.display = "block";
+      else { ask(""); $("err").textContent = err; }
+      timer = setTimeout(load, s && s.final ? 60000 : 5000);
+    });
+  }
+  function ask(m) { $("ask").style.display = "block"; $("err").textContent = m; $("code").focus(); }
+  $("ask").onsubmit = function (e) { e.preventDefault(); code = $("code").value.replace(/[^a-z]/gi, "").toUpperCase(); if (code.length !== 4) { $("err").textContent = "The code is 4 letters."; return; } $("err").textContent = ""; load(); };
+  code = ((/[?&]g=([a-z]{4})/i.exec(location.search) || [])[1] || SQ.store("tv") || "").toUpperCase();
+  if (code) load(); else ask("");
+  // Ask the TV not to sleep, where the browser supports it.
+  function awake() { try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request("screen")["catch"](function () {}); } catch (e) {} }
+  awake(); document.addEventListener("visibilitychange", awake);
+})();
+</script>
+</body>
+</html>

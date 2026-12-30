@@ -1,0 +1,70 @@
+// Plays whole games against the real database code. Run: npm test (see tools/db.mjs for PGURL)
+import assert from "node:assert/strict"; import { fresh, event } from "./db.mjs";
+const { db, espn, rpc, tick } = await fresh("squares_test");
+const bad = (p, re) => assert.rejects(p, (e) => (assert.match(e.message, re), true));
+let n = 0; const ok = (m) => console.log("ok", ++n, m);
+
+const soon = new Date(Date.now() + 864e5).toISOString(), ev = (o = {}) => event({ date: soon, ...o });
+await espn("scoreboard", { season: { year: 2026, type: 2 }, week: { number: 17 }, events: [ev()] });
+await espn("scoreboard?dates=2026&seasontype=2&week=18", { events: [ev({ id: "1000", home: ["TBD", "TBD"], away: ["TBD", "TBD"] })] });
+await espn("scoreboard?dates=2026&seasontype=3&week=4", { events: [ev({ id: "1001", home: ["TBD", "TBD"], away: ["TBD", "TBD"], note: "Super Bowl LXI" })] });
+await tick();
+
+await db.query("delete from test.espn where path like '%week=18'"); await db.query("delete from squares.config where key = 'schedule'"); await tick(); // one week missing
+await bad(rpc("sq_login", { p_pass: "nope" }), /passcode/);
+const { host } = await rpc("sq_login", { p_pass: " Test Pass " });
+await bad(rpc("sq_home", { p_host: "x" }), /Sign in/); await bad(rpc("sq_create", { p_host: null, p_event: "999", p_name: "x", p_price: 500, p_payouts: [20, 20, 20, 40] }), /Sign in/);
+assert.deepEqual((await rpc("sq_home", { p_host: host })).schedule.map((x) => x.id).sort(), ["1001", "999"]); ok("host sign-in and schedule (Super Bowl shown, other undecided games hidden)");
+
+const make = async (o = {}) => (await rpc("sq_create", { p_host: host, p_event: "999", p_name: "Party", p_price: 500, p_payouts: [20, 20, 20, 40], ...o })).code;
+await bad(make({ p_payouts: [20, 20, 20, 30] }), /100%/); await bad(make({ p_payouts: [120, -20, 0, 0] }), /100%/); await bad(make({ p_payouts: [null, 20, 20, 40] }), /100%/); await bad(make({ p_event: "5" }), /Choose/);
+let code = await make(); assert.match(code, /^[A-Z]{4}$/);
+const join = (first, last, icon, k, h = null, c = code) => rpc("sq_join", { p_code: c, p_first: first, p_last: last, p_icon: icon, p_n: k, p_host: h }).then((r) => r.token);
+const state = (o = {}, c = code) => rpc("sq_state", { p_code: c, ...o });
+const chris = await join("Chris", "Alvey", "shark", 10, host), sam = await join("Sam", "Reed", "pizza", 20);
+await bad(join(" sam ", "REED", "goat", 1), /already playing/); await bad(join("Al", "Bee", "pizza", 1), /icon/); await bad(join("Al", "Bee", "<x>", 1), /icon/); await bad(join("Al", "", "goat", 1), /name/); await bad(join("Al", "Bee", "goat", 71), /Only 70/); await bad(join("Al", "Bee", "goat", 0), /at least 1/);
+await join("Sam", "Rollins", "goat", 5);
+let s = await state(); assert.deepEqual(s.players.map((p) => p.name), ["Chris A", "Sam Re", "Sam Ro"]);
+assert.equal(s.cells.filter(Boolean).length, 35); assert.equal(s.me, null); assert.equal(s.admin, false); assert.ok(!JSON.stringify(s).includes("Alvey") && !("paid" in s.players[0])); ok("joining, name clashes, and no private details for strangers");
+assert.equal((await state({ p_rev: s.rev })).same, true);
+
+await rpc("sq_add", { p_code: code, p_tok: sam, p_n: 5 }); s = await state({ p_tok: sam }); assert.equal(s.me.cost, 12500); assert.equal(s.players[1].n, 25);
+const admin = (p_do, args = {}, tok = null, h = host) => rpc("sq_admin", { p_code: code, p_tok: tok, p_host: h, p_do, p_args: args });
+const samId = s.players[1].id, chrisId = s.players[0].id;
+await bad(admin("lock", {}, sam, null), /Only admins/); await admin("admin", { player: samId, on: true }); await bad(admin("admin", { player: samId, on: true }, sam, null), /Only the host/); await bad(admin("remove", { player: chrisId }, sam, null), /Only the host/); await bad(admin("link", { player: chrisId }, sam, null), /Only the host/);
+await admin("paid", { player: samId, on: true }, sam, null); s = await state({ p_tok: sam }); assert.equal(s.players[1].paid, 12500); assert.equal(s.players[1].full, "Sam Reed");
+await admin("add", { player: samId }); await admin("drop", { player: samId }); assert.equal((await admin("link", { player: samId })).token, sam); ok("admin roles, paid, add and remove squares");
+
+// Twenty people grabbing the last squares at once must never collide or oversell.
+const race = await Promise.allSettled(Array.from({ length: 20 }, (_, i) => join("Racer", "N" + i, "icon-" + i, 4)));
+s = await state(); assert.equal(race.filter((r) => r.status === "fulfilled").length, 15); assert.equal(s.cells.filter(Boolean).length, 100); assert.equal(new Set(s.players.map((p) => p.color)).size, s.players.length); ok("20 people joining at once: no oversell, no shared squares");
+
+assert.equal(s.cols, null); await admin("lock", {}, sam, null); s = await state();
+for (const d of [s.cols, s.rows]) assert.deepEqual([...d].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+await bad(join("Late", "Guy", "goat", 1), /locked/); await bad(rpc("sq_add", { p_code: code, p_tok: sam, p_n: 1 }), /locked/); await bad(admin("remove", { player: samId }), /Reopen/); await bad(admin("lock"), /already/);
+await admin("reopen"); assert.equal((await state()).cols, null); await admin("lock"); s = await state(); ok("lock draws digits 0-9 on both sides; reopen clears them");
+
+const at = (st, away, home) => st.rows.indexOf(home % 10) * 10 + st.cols.indexOf(away % 10);
+const play = async (o) => { await espn("scoreboard/999", ev({ date: new Date(Date.now() - 36e5).toISOString(), ...o })); await tick(); return state(); };
+s = await play({ state: "in", period: 1, name: "STATUS_IN_PROGRESS", q: [[7, 3]] }); assert.equal(s.square, at(s, 7, 3)); assert.equal(s.results[0].now, true); assert.equal(s.results[0].done, false);
+await bad(admin("reopen"), /started/);
+s = await play({ state: "in", period: 1, name: "STATUS_END_PERIOD", q: [[7, 3]] }); assert.equal(s.results[0].idx, at(s, 7, 3)); assert.equal(s.results[0].to, s.cells[at(s, 7, 3)]); assert.equal(s.results[0].cents, 10000); assert.equal(s.results[1].now, true);
+s = await play({ state: "in", period: 2, name: "STATUS_HALFTIME", q: [[7, 3], [10, 14]] }); assert.deepEqual(s.results[1].score, [17, 17]);
+s = await play({ state: "in", period: 3, q: [] }); assert.deepEqual(s.results[1].score, [17, 17]); // linescores briefly missing
+s = await play({ state: "pre", q: [] }); assert.equal(s.live.state, "in"); // half-empty reply
+s = await play({ state: "in", period: 5, name: "STATUS_IN_PROGRESS", q: [[7, 3], [10, 14], [0, 0], [3, 3], [0, 0]] }); assert.deepEqual(s.results.map((r) => r.done), [true, true, true, false]); assert.equal(s.results[3].now, true);
+s = await play({ state: "post", period: 5, name: "STATUS_FINAL", q: [[7, 3], [10, 14], [0, 0], [3, 3], [3, 0]] }); assert.deepEqual(s.results[3].score, [23, 20]); assert.equal(s.square, null); assert.equal(s.results.reduce((a, r) => a + r.cents, 0), 50000); ok("a full game: quarter ends, halftime, feed glitches, overtime counts in the final");
+
+await admin("score", { manual: { q: [[0, 7], null, null, null], cur: [3, 7] } }); s = await state(); assert.equal(s.live.manual, true); assert.equal(s.live.period, 2); assert.equal(s.square, at(s, 3, 7)); assert.equal(s.results[0].idx, at(s, 0, 7));
+await bad(admin("score", { manual: { q: [null, [1, 2], null, null], cur: null } }), /earlier/); await bad(admin("score", { manual: { q: ["x", null, null, null] } }), /Check/); await bad(admin("score", { manual: {} }), /Check/);
+await admin("auto"); assert.equal((await state()).live.away.score, 23); ok("typing scores by hand and switching back");
+
+// Unsold squares: money rolls forward, and an unsold final goes to the last quarter's winner.
+await espn("scoreboard/999", ev()); code = await make({ p_price: 333 }); const solo = await join("Solo", "Player", "goat", 1); await join("Other", "Person", "duck", 6); await admin("lock"); s = await state();
+const mine = s.cells.findIndex((x) => x === s.players[0].id), empty = s.cells.findIndex((x) => !x), score = (i) => [s.cols[i % 10], s.rows[Math.floor(i / 10)]];
+await admin("score", { manual: { q: [score(empty), score(mine), score(empty), score(empty)], cur: null } }); s = await state(); const pot = 7 * 333, cut = Math.floor(pot * 0.2);
+assert.deepEqual(s.results.map((r) => r.to), [null, s.players[0].id, null, s.players[0].id]); assert.equal(s.results[1].cents, 2 * cut); assert.equal(s.results[1].cents + s.results[3].cents, pot); ok("unsold winners roll over and every cent is paid out");
+
+await bad(db.query("set role anon; select * from squares.players"), /permission denied/); await db.query("reset role").catch(() => {});
+await bad(rpc("sq_state", { p_code: "ZZZZZ" }), /No game/); await rpc("sq_delete", { p_host: host, p_code: code }); await bad(state(), /No game/); ok("tables are closed to the public; deleting works");
+await db.end(); console.log("all passed");

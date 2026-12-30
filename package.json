@@ -1,0 +1,1 @@
+{ "type": "module", "private": true, "scripts": { "test": "node tools/test.mjs", "dev": "node tools/dev.mjs" }, "devDependencies": { "pg": "^8" } }

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Football Squares</title>
+<meta name="description" content="Pick an icon, grab some squares and watch the board during the game.">
+<meta property="og:title" content="Football Squares">
+<meta property="og:description" content="Pick an icon and grab your squares before kickoff.">
+<meta name="theme-color" content="#17142e">
+<link rel="icon" href="icons/american-football.svg">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--night:#17142e;--panel:#241f47;--line:#3f3870;--dim:#bdb6e6;--gold:#ffd23f;--paper:#fff;--ink:#17142e;--red:#ff8a70}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:#fff;font:600 18px/1.35 "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+main{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance}
+h1{font-size:34px;margin:16px 0 8px}h2{font-size:22px;margin:30px 0 10px}h3{font-size:22px;margin:0 0 8px}
+p{margin:0 0 12px}.dim{color:var(--dim)}
+.btn{display:block;width:100%;background:var(--gold);color:var(--ink);border:0;border-radius:12px;min-height:52px;padding:8px 18px;font-weight:800;font-size:21px}
+.btn:disabled{opacity:.5}.btn.alt{background:none;border:2px solid currentColor;color:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.ghost{background:none;border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:700;white-space:nowrap}
+.link{background:none;border:0;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:700;color:var(--dim)}
+label,.lab{display:block;font-weight:700;margin:18px 0 6px}
+input,select{width:100%;height:52px;border-radius:12px;border:0;background:var(--paper);color:var(--ink);padding:0 14px;font-size:20px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.four label{margin:0 0 4px;font-size:16px}
+.err{color:var(--red);font-weight:700;margin:12px 0 0}.err:empty{display:none}
+.item{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:var(--panel);border:0;border-radius:12px;padding:12px 14px;margin:0 0 8px;min-height:60px}
+.item b{display:block;font-size:20px;font-weight:800;line-height:1.15}.item small{color:var(--dim);font-size:16px}.item .r{margin-left:auto;text-align:right;white-space:nowrap}
+/* score */
+.sb{border-radius:14px;overflow:hidden;margin:10px 0 0}
+.tm{display:flex;align-items:center;gap:10px;height:54px;padding:0 16px;font-size:23px;font-weight:800}.tm .logo{width:36px;height:36px;object-fit:contain}.tm em{margin-left:auto;font:400 32px "Alfa Slab One",Rockwell,Georgia,serif}
+.clock{background:var(--panel);text-align:center;padding:7px;font-weight:700}
+/* winning now */
+.now{background:var(--gold);color:var(--ink);border-radius:14px;padding:14px 16px;margin:12px 0 0;display:flex;gap:14px;align-items:center}
+.now h2{margin:0;font-size:19px}.now strong{display:block;font-size:30px;line-height:1.1;font-weight:800;overflow-wrap:anywhere}.now p{margin:2px 0 0;font-size:17px;line-height:1.25}
+.now.me{animation:me 1.4s ease-in-out infinite}@keyframes me{50%{box-shadow:0 0 0 5px #fff}}
+.note{background:var(--panel);border-radius:14px;padding:14px 16px;margin:12px 0 0}.note p:last-child{margin:0}
+.ic{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%}.ic img{width:42px;height:42px}.ic.s{width:38px;height:38px}.ic.s img{width:26px;height:26px}
+/* lists */
+ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+li b{font-weight:800;font-size:19px;overflow-wrap:anywhere}li small{display:block;color:var(--dim);font-size:16px}li .r{margin-left:auto;font-weight:800;white-space:nowrap}
+.tag{display:inline-block;background:var(--gold);color:var(--ink);border-radius:6px;font-size:14px;font-weight:800;padding:0 7px;margin-left:6px;vertical-align:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--panel);border-radius:8px;padding:5px 10px;font-weight:700}.chips .hot{background:var(--gold);color:var(--ink)}
+.owe{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.owe b{font:400 28px "Alfa Slab One",Rockwell,Georgia,serif}
+/* board */
+.board{display:grid;grid-template-columns:22px repeat(10,1fr);gap:2px}
+.board .h{display:grid;place-items:center;font-size:17px;font-weight:800;min-height:24px}.board .h.on{background:var(--gold);color:var(--ink);border-radius:5px}
+.axis{font-weight:800;font-size:16px;border-radius:6px;text-align:center;margin:0 0 4px 24px}.side{margin:6px 0 0 24px}
+.sq{border:0;border-radius:4px;aspect-ratio:1;padding:0;display:grid;place-items:center;background:var(--panel);min-width:0}.sq img{width:78%;height:78%}
+.sq.mine{box-shadow:0 0 0 2px #fff}.sq.win{position:relative;z-index:2;transform:scale(1.35);box-shadow:0 0 0 3px var(--gold),0 0 18px 6px #ffd23f99}
+.key{min-height:26px;margin:8px 0 0;color:var(--dim)}
+/* join */
+.icons{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:0 0 4px}
+.icons button{border:0;border-radius:12px;background:var(--panel);aspect-ratio:1;padding:0;display:grid;place-items:center}.icons img{width:68%;height:68%}
+.icons button[aria-pressed=true]{background:var(--gold);box-shadow:0 0 0 3px #fff}.icons button:disabled{opacity:.2;cursor:default}
+.gname{color:var(--dim);margin:12px 0 6px;font-weight:700}
+.step{display:flex;align-items:center;gap:10px}.step button{width:56px;height:52px;border-radius:12px;border:0;background:var(--panel);font-size:28px;font-weight:800;flex:none}.step input{text-align:center;font-size:26px}
+.step.on-panel button{background:var(--line)}
+dialog{border:0;border-radius:16px;background:#fff;color:var(--ink);padding:20px;width:min(440px,calc(100vw - 24px));max-height:90dvh;overflow:auto}dialog::backdrop{background:#0a0818d9}
+dialog input,dialog select{border:2px solid #cfcbe0}dialog .btn{margin-top:10px}dialog .err{color:#b3261e}dialog .dim,dialog .key{color:#5d5780}
+.qr svg{display:block;width:min(270px,68vw);height:auto;margin:0 auto}
+.score{display:grid;grid-template-columns:1.300fr 1fr 1fr;gap:8px;align-items:center}.score input{height:46px;text-align:center;padding:0 4px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,150%);background:#fff;color:var(--ink);font-weight:800;border-radius:12px;padding:12px 18px;transition:transform .25s;visibility:hidden;width:max-content;max-width:calc(100vw - 32px)}#toast.on{transform:translate(-50%,0);visibility:visible}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="home" hidden></section>
+  <section id="play" hidden>
+    <h1 id="gname"></h1>
+    <div id="top"></div>
+    <form id="join" hidden>
+      <h2>Get your squares</h2><p class="dim" id="terms"></p>
+      <div class="two"><div><label for="first" style="margin-top:0">First name</label><input id="first" maxlength="20" autocomplete="given-name" autocapitalize="words"></div><div><label for="last" style="margin-top:0">Last name</label><input id="last" maxlength="30" autocomplete="family-name" autocapitalize="words"></div></div>
+      <p class="dim" style="margin:8px 0 0">Everyone sees your first name and last initial. The host sees your full name.</p>
+      <div class="lab">Your icon</div><div id="icons"></div>
+      <label for="n">How many squares?</label><div class="step"><button type="button" data-step="-1" aria-label="One less">−</button><input id="n" inputmode="numeric" value="1" maxlength="3"><button type="button" data-step="1" aria-label="One more">+</button></div>
+      <p class="dim" style="margin:8px 0 14px">They're picked at random from what's left.</p>
+      <button class="btn" id="go"></button><p class="err" id="jerr" role="alert"></p>
+    </form>
+    <div id="rest"></div>
+  </section>
+</main>
+<dialog id="dlg"><div id="dbody"></div><button class="btn alt" id="dclose">Close</button></dialog>
+<div id="toast" role="status"></div>
+<script src="lib/qrcode.js"></script>
+<script src="common.js"></script>
+<script type="module">
+const $ = (i) => document.getElementById(i), { esc, money, store, color } = SQ;
+const base = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "");
+let code = "", s = null, at = null, timer = 0, icon = "", busy = false, admins = false, picked = -1;
+const call = (fn, args) => new Promise((ok, no) => SQ.call(fn, args, (e, j, known) => (e ? no(Object.assign(new Error(e), { known })) : ok(j))));
+const tok = (c = code) => store("me." + c) || null, host = () => store("host") || null;
+const face = (p, small) => `<span class="ic${small ? " s" : ""}" style="background:${p ? color(p.color) : "#fff"}"><img src="icons/${p ? esc(p.icon) : "ghost"}.svg" alt=""></span>`;
+const toast = (m) => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").classList.remove("on"), 3500); };
+const open = (h) => { $("dbody").innerHTML = h; if (!$("dlg").open) $("dlg").showModal(); };
+$("dclose").onclick = () => $("dlg").close(); $("dlg").onclick = (e) => { if (e.target === $("dlg")) $("dlg").close(); };
+const sure = (title, text, yes) => new Promise((r) => { open(`<h3>${title}</h3><p>${text}</p><button class="btn" id="yes">${yes}</button>`); let a = false; $("yes").onclick = () => { a = true; $("dlg").close(); }; $("dlg").addEventListener("close", () => r(a), { once: true }); });
+const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); } catch { open(`<h3>Copy this link</h3><p style="overflow-wrap:anywhere;user-select:all">${esc(t)}</p>`); } };
+const games = () => { try { return JSON.parse(store("games")) || []; } catch { return []; } };
+
+/* ---------- start page and hosting ---------- */
+async function home() {
+  clearTimeout(timer); code = ""; s = null; $("play").hidden = true; $("home").hidden = false; document.title = "Football Squares";
+  const mine = games();
+  $("home").innerHTML = `<h1>Football Squares</h1><p class="dim">Scan the QR code on the TV, or type the game code.</p>
+    <form id="enter" class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Code" aria-label="Game code" style="text-transform:uppercase"><button class="btn">Open game</button></form><p class="err" id="cerr" role="alert"></p>
+    ${mine.length ? `<h2>Your games</h2>${mine.map((g) => `<button class="item" data-open="${esc(g.code)}"><span><b>${esc(g.name)}</b><small>${esc(g.teams)}</small></span></button>`).join("")}` : ""}<div id="hosting"></div>`;
+  $("enter").onsubmit = (e) => { e.preventDefault(); const c = $("code").value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) { $("cerr").textContent = "The code is 4 letters."; return; } go(c); };
+  hosting();
+}
+async function hosting() {
+  if (!host()) {
+    $("hosting").innerHTML = `<h2>Hosting?</h2><form id="login"><label for="pass" style="margin-top:0">Host passcode</label><input id="pass" type="password" autocomplete="current-password"><p class="err" id="lerr" role="alert"></p><button class="btn alt" style="margin-top:12px">Sign in</button></form>`;
+    $("login").onsubmit = async (e) => { e.preventDefault(); try { store("host", (await call("sq_login", { p_pass: $("pass").value })).host); hosting(); } catch (x) { $("lerr").textContent = x.message; } };
+    return;
+  }
+  let h; try { h = await call("sq_home", { p_host: host() }); } catch (e) { if (e.known) { store("host", null); return hosting(); } $("hosting").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const d = (g) => SQ.when({ kickoff: g.kickoff, live: g });
+  $("hosting").innerHTML = `${h.games.length ? `<h2>Games you host</h2>${h.games.map((g) => `<button class="item" data-open="${g.code}"><span><b>${esc(g.name)}</b><small>${esc(g.away)} at ${esc(g.home)}, ${esc(d(g))}</small></span><span class="r"><b>${g.code}</b><small>${g.sold} sold</small></span></button>`).join("")}` : ""}
+    <h2>Start a new game</h2>${h.schedule.length ? "" : `<p class="err">The NFL schedule hasn't loaded yet. Try again in a few minutes.</p>`}<form id="make" ${h.schedule.length ? "" : "hidden"}><label for="ev" style="margin-top:0">NFL game</label><select id="ev">${h.schedule.map((g) => `<option value="${g.id}">${g.away.abbr === "TBD" ? esc(g.note || "To be decided") : `${esc(g.away.name)} at ${esc(g.home.name)}`} (${esc(d(g))})</option>`).join("")}</select>
+    <div class="two"><div><label for="nm">Name of your party</label><input id="nm" maxlength="40" value="Squares Party"></div><div><label for="pr">Price per square ($)</label><input id="pr" inputmode="decimal" value="5"></div></div>
+    <div class="lab">Payouts (%)</div><div class="four">${SQ.QS.map((q, i) => `<div><label for="p${i}">${q}</label><input id="p${i}" inputmode="numeric" value="${[20, 20, 20, 40][i]}"></div>`).join("")}</div>
+    <p class="dim" id="sum" style="margin:10px 0 14px"></p><button class="btn">Create game</button><p class="err" id="merr" role="alert"></p></form><p style="margin-top:24px"><button class="link" id="out">Sign out of hosting</button></p>`;
+  const cents = () => Math.round(parseFloat($("pr").value.replace("$", "")) * 100), pays = () => [0, 1, 2, 3].map((i) => +$("p" + i).value);
+  const sum = () => { const c = cents(), p = pays(); $("sum").textContent = Number.isFinite(c) && p.reduce((a, b) => a + b, 0) === 100 ? `Full board: ${money(c * 100)} pot, paying ${p.map((x) => money(c * x)).join(", ")}.` : "Payouts need to add up to 100%."; };
+  $("make").oninput = sum; sum();
+  $("make").onsubmit = async (e) => { e.preventDefault(); const c = cents(); if (!Number.isFinite(c)) { $("merr").textContent = "Enter a price per square."; return; } if (!pays().every(Number.isInteger)) { $("merr").textContent = "Payouts must be whole numbers."; return; }
+    try { go((await call("sq_create", { p_host: host(), p_event: $("ev").value, p_name: $("nm").value, p_price: c, p_payouts: pays() })).code); } catch (x) { $("merr").textContent = x.message; } };
+  $("out").onclick = () => { store("host", null); hosting(); };
+}
+
+/* ---------- a game ---------- */
+function go(c) { history.pushState(null, "", base + "?g=" + c); start(); }
+function start() {
+  const m = /[?&]g=([a-z]{4})\b/i.exec(location.search), t = /#me=([0-9a-f]{24})$/.exec(location.hash);
+  if (!m) return home();
+  code = m[1].toUpperCase(); s = null; icon = ""; picked = -1;
+  // A personal link signs this phone in, then drops the secret part so it isn't shared by accident.
+  if (t) { store("me." + code, t[1]); history.replaceState(null, "", base + "?g=" + code); }
+  $("home").hidden = true; $("play").hidden = false; $("gname").textContent = "Loading"; $("top").innerHTML = $("rest").innerHTML = ""; $("join").hidden = true; load();
+}
+window.onpopstate = start;
+async function load() {
+  clearTimeout(timer); const c = code; if (!c) return;
+  try {
+    const j = await call("sq_state", { p_code: c, p_tok: tok(), p_host: host(), p_rev: s ? s.rev : null }); if (c !== code) return;
+    const wasStale = s && at && SQ.stale(s, at); at = j; if (!j.same) s = j;
+    if (!j.same || wasStale !== SQ.stale(s, at)) draw();
+  } catch (e) {
+    if (c !== code) return;
+    if (e.known) { store("games", JSON.stringify(games().filter((g) => g.code !== c))); history.replaceState(null, "", base); home(); $("cerr").textContent = e.message; return; }
+    if (!s) { $("gname").textContent = "Can't load the game"; $("top").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+  timer = setTimeout(() => (document.hidden ? 0 : load()), s?.final ? 60000 : 8000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && code) load(); });
+const run = async (fn) => { if (busy) return; busy = true; try { return await fn(); } catch (e) { toast(e.message); } finally { busy = false; } };
+const admin = (p_do, p_args = {}) => call("sq_admin", { p_code: code, p_tok: tok(), p_host: host(), p_do, p_args });
+const act = (d, a, m) => run(async () => { await admin(d, a); if (m) toast(m); await load(); return true; });
+const count = () => Math.max(0, parseInt($("n").value, 10) || 0);
+const owes = (p) => { const o = p.cost - p.paid; return o > 0 ? `owes ${money(o)}` : o < 0 ? `overpaid ${money(-o)}` : "paid up"; };
+
+function nowCard(by, me) {
+  const l = s.live, now = SQ.current(s), score = `${esc(l.away.name)} ${l.away.score}, ${esc(l.home.name)} ${l.home.score}`;
+  if (s.square != null && now) {
+    const p = by[s.cells[s.square]], mine = p && me && p.id === me.id;
+    return `<div class="now${mine ? " me" : ""}">${face(p)}<div><h2>${mine ? "You're winning now!" : "Winning now"}</h2><strong>${p ? esc(p.name) : "Nobody"}</strong><p>${score}. ${p ? `${money(now.cents)} ${SQ.IF[now.q - 1]}.` : now.q < 4 ? `Unsold square, so ${money(now.cents)} would roll to the next quarter.` : `Unsold square, so ${money(now.cents)} would go to the last quarter's winner.`}</p></div></div>`;
+  }
+  if (l.state === "post" && s.locked) { const r = s.results[3], p = by[r.to]; return p ? `<div class="now">${face(p)}<div><h2>Final winner</h2><strong>${esc(p.name)}</strong><p>${score}. Wins ${money(r.cents)}.</p></div></div>` : ""; }
+  return `<div class="note"><p>${s.locked ? "The numbers are set. Good luck!" : l.state === "pre" ? "The numbers are drawn when the host locks the board." : "The game has started. Winners show up once the host locks the board."}</p></div>`;
+}
+// Which single scores would put this player on top?
+function chances(me) {
+  if (s.square == null || !me || s.cells[s.square] === me.id) return [];
+  const l = s.live, out = [];
+  for (const [side, pts, what] of [["away", 3, "field goal"], ["home", 3, "field goal"], ["away", 7, "touchdown and extra point"], ["home", 7, "touchdown and extra point"]]) {
+    const a = l.away.score + (side === "away" ? pts : 0), h = l.home.score + (side === "home" ? pts : 0);
+    if (s.cells[s.rows.indexOf(h % 10) * 10 + s.cols.indexOf(a % 10)] === me.id) out.push(`${l[side].name} ${what}`);
+  }
+  return out;
+}
+function draw() {
+  const by = SQ.byId(s), me = s.me && by[s.me.id], l = s.live, tc = SQ.teamColors(l), left = 100 - SQ.sold(s), sold = 100 - left, live = l.state !== "pre", boss = s.players.find((p) => p.host);
+  document.title = s.name; $("gname").textContent = s.name;
+  if (me || s.host) store("games", JSON.stringify([{ code, name: s.name, teams: `${l.away.name} at ${l.home.name}` }, ...games().filter((g) => g.code !== code)].slice(0, 12)));
+  const team = (t, bg, fg) => `<div class="tm" style="background:${bg};color:${fg}">${SQ.logo(t)}${esc(t.name)}${live ? `<em>${t.score}</em>` : ""}</div>`;
+  $("top").innerHTML = `<div class="sb">${team(l.away, tc.away, tc.awayInk)}${team(l.home, tc.home, tc.homeInk)}<div class="clock">${esc(SQ.status(s))}</div></div>${SQ.stale(s, at) ? `<p class="err">New scores are delayed. Still trying.</p>` : ""}${nowCard(by, me)}`;
+
+  $("join").hidden = !!me || s.locked || !left;
+  if (!$("join").hidden) {
+    $("terms").textContent = `${money(s.price)} each. ${left} of 100 left. Winners are paid at the end of each quarter.`;
+    const used = new Set(s.players.map((p) => p.icon)), all = used.size >= 72; if (used.has(icon) && !all) icon = "";
+    $("icons").innerHTML = SQ.ICONS.map(([g, list]) => `<div class="gname">${g}</div><div class="icons">${list.map(([i, n]) => `<button type="button" data-icon="${i}" aria-label="${n}" aria-pressed="${icon === i}" ${used.has(i) && !all ? "disabled" : ""}><img src="icons/${i}.svg" alt=""></button>`).join("")}</div>`).join("");
+    total();
+  }
+  let h = s.admin ? `<p style="margin:8px 0 -14px"><button class="link" data-do="admin">Admin tools</button></p>` : "";
+  if (!me && (s.locked || !left)) h += `<div class="note"><p>${s.locked ? "The board is locked, so you can't join this one. You can still follow along." : "Every square is taken. You can still follow along."}</p></div>`;
+  if (me) {
+    const mine = s.cells.map((p, i) => (p === me.id ? i : -1)).filter((i) => i >= 0), near = chances(me), o = s.me.cost - s.me.paid;
+    h += `<h2>${esc(me.name)}, you have ${me.n} square${me.n === 1 ? "" : "s"}</h2>`;
+    if (near.length) h += `<p>You'd take the lead with: ${esc(near.join(", or "))}.</p>`;
+    h += s.locked ? `<div class="chips">${mine.map((i) => [s.cols[i % 10], s.rows[Math.floor(i / 10)], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([a, b, i]) => `<span${i === s.square ? ' class="hot"' : ""}>${esc(l.away.abbr)} ${a}, ${esc(l.home.abbr)} ${b}</span>`).join("")}</div>` : `<p class="dim">You'll get your numbers when the board locks.</p>`;
+    h += `<div class="note"><div class="owe"><span>${o > 0 ? (me.host ? "Your squares cost" : `You owe ${boss ? esc(boss.name) : "the host"}`) : "Your balance"}</span><b>${o > 0 ? money(o) : "Paid"}</b></div></div>`;
+    if (!s.locked && left) h += `<div class="row" style="margin-top:12px"><button class="btn" data-do="more">Add more squares</button></div>`;
+  }
+  h += `<h2>Winners</h2><ul>${s.results.map((r, i) => { const p = by[r.to]; return `<li>${r.done && s.locked && p ? face(p, 1) : ""}<span><b>${SQ.QN[i]}</b><small>${r.done ? `${esc(l.away.abbr)} ${r.score[0]}, ${esc(l.home.abbr)} ${r.score[1]}. ${!s.locked ? "Waiting for the board to lock" : p ? esc(p.name) + (r.owner ? "" : " (final square was unsold)") : r.q < 4 ? "Unsold, so it rolls over" : "Unsold, so the host decides"}` : r.extra ? `Includes ${money(r.extra)} rolled over` : "Not yet"}</small></span><span class="r">${money(r.cents)}</span></li>`; }).join("")}</ul><p class="dim" style="margin:8px 0 0">Pot: ${money(sold * s.price)} from ${sold} squares.</p>`;
+  const sq = s.square ?? -1, H = (d, on) => `<div class="h${on ? " on" : ""}">${d}</div>`;
+  h += `<h2>The board</h2><div class="axis" style="background:${tc.away};color:${tc.awayInk}">${esc(l.away.name)} across</div><div class="board"><i></i>${[...Array(10).keys()].map((c) => H(s.cols ? s.cols[c] : "?", sq >= 0 && sq % 10 === c)).join("")}${[...Array(10).keys()].map((r) => H(s.rows ? s.rows[r] : "?", sq >= 0 && Math.floor(sq / 10) === r) + [...Array(10).keys()].map((c) => { const i = r * 10 + c, p = by[s.cells[i]]; return `<button class="sq${i === sq ? " win" : ""}${me && p === me ? " mine" : ""}" data-sq="${i}" aria-label="${p ? esc(p.name) : "Open square"}" style="${p ? `background:${color(p.color)}` : ""}">${p ? `<img src="icons/${esc(p.icon)}.svg" alt="">` : ""}</button>`; }).join("")).join("")}</div><div class="axis side" style="background:${tc.home};color:${tc.homeInk}">${esc(l.home.name)} down the side</div><p class="key" id="key" role="status">${about(picked, by)}</p>`;
+  h += `<h2>Players (${s.players.length})</h2><ul>${s.players.map((p) => `<li>${face(p, 1)}<span><b>${esc(p.name)}</b>${p.host ? '<span class="tag">Host</span>' : p.admin ? '<span class="tag">Admin</span>' : ""}</span><span class="r">${p.n}</span></li>`).join("") || '<li class="dim">Nobody yet.</li>'}</ul>`;
+  h += `<div class="row" style="margin-top:14px"><button class="btn alt" data-do="invite">Invite friends</button></div>`;
+  if (s.admin) h += `<div id="admin"></div>${adminPanel(left)}`;
+  if (me) h += `<p style="margin:22px 0 0"><button class="link" data-do="mylink">Copy my sign-in link for another phone</button></p>`;
+  h += `<p style="margin:0"><button class="link" data-do="home">Other games</button></p>`;
+  $("rest").innerHTML = h;
+}
+const about = (i, by = SQ.byId(s)) => { if (i < 0) return "Tap a square to see who has it."; const p = by[s.cells[i]]; return `${p ? esc(p.name) : "Open square"}${s.locked ? `: ${esc(s.live.away.abbr)} ${s.cols[i % 10]}, ${esc(s.live.home.abbr)} ${s.rows[Math.floor(i / 10)]}` : ""}`; };
+function adminPanel(left) {
+  const due = s.players.reduce((a, p) => a + p.cost, 0), paid = s.players.reduce((a, p) => a + p.paid, 0);
+  return `<h2>Admin</h2>${s.locked ? (s.live.state === "pre" ? `<button class="btn alt" data-do="reopen">Reopen the board</button>` : "") : `<button class="btn" data-do="lock">Lock board and draw numbers</button><p class="dim" style="margin:8px 0 0">${left ? `${left} squares are still open.` : "The board is full."}</p>`}
+    <div class="row" style="margin-top:12px"><button class="ghost" data-do="tv">Show on TV</button><button class="ghost" data-do="score">${s.live.manual ? "Scores: by hand" : "Fix scores"}</button></div>
+    <div class="note"><div class="owe"><span>Collected</span><b>${money(paid)}</b></div><p class="dim" style="margin-top:4px">of ${money(due)} owed. Tap a player to mark them paid or make changes.</p></div>
+    <div style="margin-top:10px">${s.players.map((p) => `<button class="item" data-player="${p.id}">${face(p, 1)}<span><b>${esc(p.full)}</b><small>${p.n} square${p.n === 1 ? "" : "s"}${p.host ? ", host" : p.admin ? ", admin" : ""}</small></span><span class="r">${owes(p)}</span></button>`).join("")}</div>
+    ${s.host ? `<p style="margin:14px 0 0"><button class="link" data-do="delete">Delete this game</button></p>` : ""}`;
+}
+function total() { const n = count(); $("go").textContent = n ? `Get ${n} square${n === 1 ? "" : "s"} for ${money(n * s.price)}` : "Choose how many squares"; }
+$("n").oninput = total;
+$("join").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.step) { $("n").value = Math.min(100 - SQ.sold(s), Math.max(1, count() + +b.dataset.step)); total(); }
+  if (b.dataset.icon) { icon = b.dataset.icon; $("icons").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+};
+$("join").onsubmit = async (e) => {
+  e.preventDefault(); if (busy) return; const err = (m) => { $("jerr").textContent = m; }; err("");
+  if (!$("first").value.trim() || !$("last").value.trim()) return err("Enter your first and last name.");
+  if (!icon) return err("Pick an icon.");
+  if (!count()) return err("Choose at least 1 square.");
+  busy = true; $("go").disabled = true;
+  try { const r = await call("sq_join", { p_code: code, p_first: $("first").value, p_last: $("last").value, p_icon: icon, p_n: count(), p_host: host() }); store("me." + code, r.token); s = null; await load(); scrollTo(0, 0); toast("You're in!"); }
+  catch (x) { err(x.message); s = null; await load(); }
+  busy = false; $("go").disabled = false;
+};
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.open) return go(d.open);
+  if (d.sq) { picked = +d.sq; $("key").innerHTML = about(picked); return; }
+  if (d.player) return playerMenu(+d.player);
+  const url = base + "?g=" + code;
+  switch (d.do) {
+    case "home": history.pushState(null, "", base); return home();
+    case "admin": return $("admin").scrollIntoView({ behavior: "smooth" });
+    case "more": return more();
+    case "invite": open(`<h3>Invite friends</h3><div class="qr">${SQ.qr(url)}</div><p style="text-align:center;overflow-wrap:anywhere">${esc(url.replace(/^https?:\/\//, ""))}</p><button class="btn" id="share">${navigator.share ? "Share link" : "Copy link"}</button>`);
+      $("share").onclick = () => (navigator.share ? navigator.share({ title: s.name, text: "Grab your squares for the game", url }).catch(() => {}) : copy(url, "Link copied")); return;
+    case "mylink": return copy(`${url}#me=${tok()}`, "Copied. Keep this link to yourself.");
+    case "tv": return open(`<h3>Show on TV</h3><p>In the TV's web browser, go to:</p><p style="font-size:23px;font-weight:800;overflow-wrap:anywhere">${esc((base + "tv").replace(/^https?:\/\//, ""))}</p><p>Then type this code. The TV remembers it.</p><p style="font:400 46px 'Alfa Slab One',serif;margin:0">${code}</p>`);
+    case "lock": { const left = 100 - SQ.sold(s); if (await sure("Lock the board?", `Numbers are drawn right away and nobody else can join or add squares.${left ? ` ${left} squares are unsold. If one wins, that money rolls to the next quarter.` : ""}`, "Lock and draw")) act("lock"); return; }
+    case "reopen": if (await sure("Reopen the board?", "The current numbers are thrown out. New ones are drawn when you lock it again.", "Reopen")) act("reopen"); return;
+    case "score": return scores();
+    case "delete": if (await sure("Delete this game?", "The board, players and payment records are gone for good.", "Delete game")) run(async () => { await call("sq_delete", { p_host: host(), p_code: code }); store("games", JSON.stringify(games().filter((g) => g.code !== code))); history.replaceState(null, "", base); home(); }); return;
+  }
+});
+function more() {
+  const left = 100 - SQ.sold(s); open(`<h3>Add more squares</h3><p>${left} left at ${money(s.price)} each.</p><div class="step"><input id="mn" inputmode="numeric" maxlength="3" value="1" aria-label="Squares to add"></div><button class="btn" id="mgo">Add squares</button><p class="err" id="moerr" role="alert"></p>`);
+  $("mgo").onclick = async () => { if (busy) return; busy = true; try { await call("sq_add", { p_code: code, p_tok: tok(), p_n: parseInt($("mn").value, 10) || 0 }); $("dlg").close(); toast("Squares added"); await load(); } catch (e) { $("moerr").textContent = e.message; } busy = false; };
+}
+function playerMenu(id) {
+  const p = s.players.find((x) => x.id === id); if (!p) return $("dlg").close(); const o = p.cost - p.paid, again = async (d, a, m) => { if (await act(d, { player: id, ...a }, m)) playerMenu(id); };
+  const paidUp = o <= 0 && p.paid > 0;
+  open(`<h3>${esc(p.full)}</h3><p>${p.n} square${p.n === 1 ? "" : "s"}, ${money(p.cost)}. ${o > 0 ? `Owes ${money(o)}.` : o < 0 ? `Overpaid by ${money(-o)}.` : "Paid up."}</p>
+    <button class="btn" data-m="paid">${paidUp && !o ? "Mark as not paid" : `Mark ${money(p.cost)} paid`}</button>
+    ${s.locked ? "" : `<div class="row"><button class="btn alt" data-m="drop">Remove 1 square</button><button class="btn alt" data-m="add">Add 1 square</button></div>`}
+    ${s.host || !p.admin ? `<button class="btn alt" data-m="link">Copy their sign-in link</button>` : ""}
+    ${s.host && !p.host ? `<button class="btn alt" data-m="admin">${p.admin ? "Remove admin" : "Make admin"}</button>` : ""}
+    ${s.locked || (p.host && !s.host) ? "" : `<button class="btn alt" data-m="remove">Remove player</button>`}`);
+  $("dbody").onclick = async (e) => {
+    const m = e.target.closest("[data-m]")?.dataset.m; if (!m) return;
+    if (m === "paid") again("paid", { on: !(paidUp && !o) }); if (m === "add") again("add"); if (m === "drop") again("drop");
+    if (m === "admin") again("admin", { on: !p.admin }, p.admin ? "No longer an admin" : "They're an admin now");
+    if (m === "link") run(async () => { const r = await admin("link", { player: id }); await copy(`${base}?g=${code}#me=${r.token}`, `Copied. Send it only to ${p.full}.`); });
+    if (m === "remove") { $("dlg").close(); await new Promise((r) => setTimeout(r)); if (await sure(`Remove ${esc(p.full)}?`, "Their squares go back on the board for other people.", "Remove player")) act("remove", { player: id }, "Player removed"); }
+  };
+}
+function scores() {
+  const l = s.live, v = (x, i) => (Array.isArray(x) ? x[i] : ""), rows = [["Score now", l.state === "in" ? [l.away.score, l.home.score] : null], ...["End of Q1", "Halftime", "End of Q3", "Final"].map((n, i) => [n, l.q?.[i]])];
+  open(`<h3>Scores by hand</h3><p>Use this if the live scores are wrong or stuck. Leave quarters that haven't finished blank.</p><div class="score"><i></i><b>${esc(l.away.abbr)}</b><b>${esc(l.home.abbr)}</b>${rows.map(([n, x], i) => `<span>${n}</span>${[0, 1].map((t) => `<input inputmode="numeric" maxlength="3" id="s${i}${t}" value="${v(x, t)}" aria-label="${n}, ${esc(t ? l.home.name : l.away.name)}">`).join("")}`).join("")}</div><button class="btn" id="ssave">Use these scores</button>${l.manual ? `<button class="btn alt" id="sauto">Go back to live scores</button>` : ""}<p class="err" id="serr" role="alert"></p>`);
+  const done = async (d, a, m) => { if (busy) return; busy = true; try { await admin(d, a); $("dlg").close(); toast(m); await load(); } catch (e) { $("serr").textContent = e.message; } busy = false; };
+  $("ssave").onclick = () => {
+    const r = [0, 1, 2, 3, 4].map((i) => { const x = [0, 1].map((t) => $(`s${i}${t}`).value.trim()); return x[0] === "" && x[1] === "" ? null : x.every((y) => /^\d+$/.test(y)) ? x.map(Number) : "bad"; });
+    if (r.includes("bad")) { $("serr").textContent = "Enter both teams' scores, using numbers only."; return; }
+    done("score", { manual: { cur: r[0], q: r.slice(1) } }, "Using your scores");
+  };
+  if ($("sauto")) $("sauto").onclick = () => done("auto", {}, "Back to live scores");
+}
+$("dlg").addEventListener("close", () => { $("dbody").onclick = null; });
+start();
+</script>
+</body>
+</html>
