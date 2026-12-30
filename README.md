@@ -4,6 +4,7 @@ A 100-square football board for parties. Friends join from their phones, the TV 
 
 - `index.html`: the phone page, which also has hosting and admin tools
 - `tv/index.html`: the TV page. It's written in older JavaScript so smart TV browsers can run it.
+- Payment links: the `PAY` line in `index.html`
 - `common.js`: shared code, the icon list and the player colors
 - `supabase/migrations/`: the database. All the rules (dealing squares, drawing numbers, scoring, payouts) live here.
 - `tools/`: `npm test` plays whole games against a local Postgres, and `npm run dev` previews the site with a pretend game. Set `PGURL` first (see `tools/db.mjs`).

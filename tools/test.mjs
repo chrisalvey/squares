@@ -35,6 +35,9 @@ await bad(admin("lock", {}, sam, null), /Only admins/); await admin("admin", { p
 await admin("paid", { player: samId, on: true }, sam, null); s = await state({ p_tok: sam }); assert.equal(s.players[1].paid, 12500); assert.equal(s.players[1].full, "Sam Reed");
 await admin("add", { player: samId }); await admin("drop", { player: samId }); assert.equal((await admin("link", { player: samId })).token, sam); ok("admin roles, paid, add and remove squares");
 
+const key = "ab".repeat(12), again = () => rpc("sq_join", { p_code: code, p_first: "Wi", p_last: "Fi", p_icon: "robot", p_n: 1, p_key: key });
+assert.equal((await again()).token, key); assert.equal((await again()).token, key); s = await state({ p_tok: key }); assert.equal(s.cells.filter((x) => x === s.me.id).length, 1); await admin("remove", { player: s.me.id }); ok("joining twice after a dropped connection keeps one spot");
+
 // Twenty people grabbing the last squares at once must never collide or oversell.
 const race = await Promise.allSettled(Array.from({ length: 20 }, (_, i) => join("Racer", "N" + i, "icon-" + i, 4)));
 s = await state(); assert.equal(race.filter((r) => r.status === "fulfilled").length, 15); assert.equal(s.cells.filter(Boolean).length, 100); assert.equal(new Set(s.players.map((p) => p.color)).size, s.players.length); ok("20 people joining at once: no oversell, no shared squares");

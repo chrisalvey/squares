@@ -6,7 +6,7 @@ export async function fresh(name) {
   const root = new pg.Client(url); await root.connect();
   await root.query(`drop database if exists ${name} with (force)`); await root.query(`create database ${name}`); await root.end();
   const u = new URL(url); u.pathname = "/" + name; const db = new pg.Pool({ connectionString: u.href });
-  await db.query(fs.readFileSync(here + "tools/local-db.sql", "utf8")); await db.query(fs.readFileSync(here + "supabase/migrations/001_squares.sql", "utf8"));
+  await db.query(fs.readFileSync(here + "tools/local-db.sql", "utf8")); for (const f of ["001_squares", "003_join_retry"]) await db.query(fs.readFileSync(`${here}supabase/migrations/${f}.sql`, "utf8")); // 002 only sets the timer
   await db.query("insert into squares.config values ('passcode', to_jsonb(extensions.crypt('test-pass', extensions.gen_salt('bf', 4))))");
   const espn = (path, body) => db.query("insert into test.espn values ($1,$2) on conflict (path) do update set body=excluded.body", [path, JSON.stringify(body)]);
   // Call a public function the way the website does: as the "anon" role, with named arguments.
