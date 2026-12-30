@@ -124,8 +124,8 @@ async function home() {
 }
 async function hosting() {
   if (!host()) {
-    $("hosting").innerHTML = `<details><summary>Host sign-in</summary><form id="login" style="padding-bottom:16px"><label for="pass" style="margin-top:0">Host passcode</label><input id="pass" type="password" autocomplete="current-password"><p class="err" id="lerr" role="alert"></p><button class="btn alt" style="margin-top:12px">Sign in</button></form></details>`;
-    $("login").onsubmit = async (e) => { e.preventDefault(); try { store("host", (await call("sq_login", { p_pass: $("pass").value })).host); hosting(); } catch (x) { $("lerr").textContent = x.message; } };
+    $("hosting").innerHTML = `<details><summary>Host a game</summary><form id="login" style="padding-bottom:16px"><div class="two"><input id="hf" autocomplete="given-name" autocapitalize="words" placeholder="First name" aria-label="First name" value="${esc(store("first"))}"><input id="hl" autocomplete="family-name" autocapitalize="words" placeholder="Last name" aria-label="Last name" value="${esc(store("last"))}"></div><p class="err" id="lerr" role="alert"></p><button class="btn alt" style="margin-top:12px">Continue</button></form></details>`;
+    $("login").onsubmit = async (e) => { e.preventDefault(); try { const f = $("hf").value.trim(), l = $("hl").value.trim(); store("host", (await call("sq_host", { p_first: f, p_last: l })).host); store("first", f); store("last", l); hosting(); } catch (x) { $("lerr").textContent = x.message; } };
     return;
   }
   let h; try { h = await call("sq_home", { p_host: host() }); } catch (e) { if (e.known) { store("host", null); return hosting(); } $("hosting").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
@@ -134,13 +134,12 @@ async function hosting() {
     <h2>Start a new game</h2>${h.schedule.length ? "" : `<p class="err">The NFL schedule hasn't loaded yet. Try again in a few minutes.</p>`}<form id="make" ${h.schedule.length ? "" : "hidden"}><label for="ev" style="margin-top:0">NFL game</label><select id="ev">${h.schedule.map((g) => `<option value="${g.id}">${g.away.abbr === "TBD" ? esc(g.note || "To be decided") : `${esc(g.away.name)} at ${esc(g.home.name)}`} (${esc(d(g))})</option>`).join("")}</select>
     <div class="two"><div><label for="nm">Name of your party</label><input id="nm" maxlength="40" value="Squares Party"></div><div><label for="pr">Price per square ($)</label><input id="pr" inputmode="decimal" value="5"></div></div>
     <div class="lab">Payouts (%)</div><div class="four">${SQ.QS.map((q, i) => `<div><label for="p${i}">${q}</label><input id="p${i}" inputmode="numeric" value="${[20, 20, 20, 40][i]}"></div>`).join("")}</div>
-    <p class="dim" id="sum" style="margin:10px 0 14px"></p><button class="btn">Create game</button><p class="err" id="merr" role="alert"></p></form><p style="margin-top:24px"><button class="link" id="out">Sign out of hosting</button></p>`;
+    <p class="dim" id="sum" style="margin:10px 0 14px"></p><button class="btn">Create game</button><p class="err" id="merr" role="alert"></p></form>`;
   const cents = () => Math.round(parseFloat($("pr").value.replace("$", "")) * 100), pays = () => [0, 1, 2, 3].map((i) => +$("p" + i).value);
   const sum = () => { const c = cents(), p = pays(); $("sum").textContent = Number.isFinite(c) && p.reduce((a, b) => a + b, 0) === 100 ? `Full board: ${money(c * 100)} pot, paying ${p.map((x) => money(c * x)).join(", ")}.` : "Payouts need to add up to 100%."; };
   $("make").oninput = sum; sum();
   $("make").onsubmit = async (e) => { e.preventDefault(); const c = cents(); if (!Number.isFinite(c)) { $("merr").textContent = "Enter a price per square."; return; } if (!pays().every(Number.isInteger)) { $("merr").textContent = "Payouts must be whole numbers."; return; }
     try { go((await call("sq_create", { p_host: host(), p_event: $("ev").value, p_name: $("nm").value, p_price: c, p_payouts: pays() })).code); } catch (x) { $("merr").textContent = x.message; } };
-  $("out").onclick = () => { store("host", null); hosting(); };
 }
 
 /* ---------- a game ---------- */
@@ -213,14 +212,14 @@ const label = (i) => SQ.ICONS.flatMap(([, l]) => l).find((x) => x[0] === i)[1];
 const iconBtn = (i) => `<button type="button" data-icon="${i}" aria-label="${label(i)}" aria-pressed="${icon === i}"><img src="icons/${i}.svg" alt=""></button>`;
 const fold = (id, title, body) => `<details data-fold="${id}" ${folds.has(id) ? "open" : ""}><summary>${title}</summary><div>${body}</div></details>`, folds = new Set();
 $("rest").addEventListener("toggle", (e) => { const f = e.target.dataset.fold; if (f) e.target.open ? folds.add(f) : folds.delete(f); }, true);
-function payCard(me, boss) {
-  const o = s.me.cost - s.me.paid; if (o <= 0 || me.host) return "";
-  return `<div class="pay"><div class="owe"><span>You owe ${boss ? esc(boss.name) : "the host"}</span><b>${money(o)}</b></div><div class="two"><a class="btn venmo" href="${esc(PAY.venmo(o, me.name))}" target="_blank" rel="noopener">Venmo</a><a class="btn paypal" href="${esc(PAY.paypal(o))}" target="_blank" rel="noopener">PayPal</a></div><p>Or pay cash. This goes away once the host marks you paid.</p></div>`;
+function payCard(me) {
+  const o = s.me.cost - s.me.paid; if (o <= 0 || me.admin) return "";
+  return `<div class="pay"><div class="owe"><span>You owe</span><b>${money(o)}</b></div><div class="two"><a class="btn venmo" href="${esc(PAY.venmo(o, me.name))}" target="_blank" rel="noopener">Venmo</a><a class="btn paypal" href="${esc(PAY.paypal(o))}" target="_blank" rel="noopener">PayPal</a></div><p>Or pay cash. This goes away once the host marks you paid.</p></div>`;
 }
 function draw() {
-  const by = SQ.byId(s), me = s.me && by[s.me.id], l = s.live, tc = SQ.teamColors(l), left = 100 - SQ.sold(s), live = l.state !== "pre", boss = s.players.find((p) => p.host), joining = !me && !s.locked && left > 0, run = s.admin && tab === "run";
+  const by = SQ.byId(s), me = s.me && by[s.me.id], l = s.live, tc = SQ.teamColors(l), left = 100 - SQ.sold(s), live = l.state !== "pre", joining = !me && !s.locked && left > 0, run = s.admin && tab === "run";
   document.title = s.name; $("gname").textContent = s.name;
-  if (me || s.host) store("games", JSON.stringify([{ code, name: s.name, teams: `${l.away.name} at ${l.home.name}` }, ...games().filter((g) => g.code !== code)].slice(0, 12)));
+  if (me || s.admin) store("games", JSON.stringify([{ code, name: s.name, teams: `${l.away.name} at ${l.home.name}` }, ...games().filter((g) => g.code !== code)].slice(0, 12)));
   $("tabs").hidden = !s.admin; $("tabs").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", b.dataset.tab === tab); if (!b.dataset.tab) b.textContent = joining ? "Get squares" : "My squares"; });
   const team = (t, bg, fg) => `<div class="tm" style="background:${bg};color:${fg}">${SQ.logo(t)}${esc(t.name)}${live ? `<em>${t.score}</em>` : ""}</div>`;
   $("top").innerHTML = joining && !run ? `<p style="margin:0;font-size:20px">${esc(l.away.name)} at ${esc(l.home.name)}, ${esc(SQ.status(s))}</p>`
@@ -238,15 +237,15 @@ function draw() {
     const mine = s.cells.map((p, i) => (p === me.id ? i : -1)).filter((i) => i >= 0), near = chances(me);
     h += `<div class="you">${face(me)}<div><h2>${esc(me.name)}, you have ${words(me.n, "square")}</h2>${s.locked ? "" : `<p>You're all set. You'll get your numbers when the board locks.</p>`}</div></div>`;
     if (s.locked) h += `${near.length ? `<p style="margin:10px 0 0">You'd take the lead with: ${esc(near.join(", or "))}.</p>` : ""}<div class="chips" style="margin-top:12px">${mine.map((i) => [s.cols[i % 10], s.rows[Math.floor(i / 10)], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([a, b, i]) => `<span${i === s.square ? ' class="hot"' : ""}>${esc(l.away.abbr)} ${a}, ${esc(l.home.abbr)} ${b}</span>`).join("")}</div>`;
-    h += payCard(me, boss);
+    h += payCard(me);
     if (!s.locked) h += `<div class="row" style="margin-top:14px"><button class="btn alt" data-do="invite">Invite</button>${left ? `<button class="btn alt" data-do="more">Get more</button>` : ""}</div>`;
   } else h += `<div class="note"><p>${s.locked ? "The board is locked, so you can't join this one." : "Every square is taken."} You can still follow along here.</p></div>`;
   if (s.locked) h += `<h2>Winners</h2><ul>${s.results.map((r, i) => { const p = by[r.to]; return `<li>${r.done && p ? face(p, 1) : ""}<span><b>${r.done && p ? esc(p.name) : SQ.QN[i]}</b><small>${r.done ? `${p ? SQ.QN[i] + ", " : ""}${esc(l.away.abbr)} ${r.score[0]}, ${esc(l.home.abbr)} ${r.score[1]}${p ? (r.owner ? "" : " (final square was unsold)") : r.q < 4 ? ". Unsold, so it rolls over" : ". Unsold, so the host decides"}` : r.extra ? `Includes ${money(r.extra)} rolled over` : "Not yet"}</small></span><span class="r">${money(r.cents)}</span></li>`; }).join("")}</ul>`;
   const sq = s.square ?? -1, H = (d, on) => `<div class="h${on ? " on" : ""}">${d}</div>`;
   h += fold("board", "See the board", `<div class="axis" style="background:${tc.away};color:${tc.awayInk}">${esc(l.away.name)} across</div><div class="board"><i></i>${[...Array(10).keys()].map((c) => H(s.cols ? s.cols[c] : "?", sq >= 0 && sq % 10 === c)).join("")}${[...Array(10).keys()].map((r) => H(s.rows ? s.rows[r] : "?", sq >= 0 && Math.floor(sq / 10) === r) + [...Array(10).keys()].map((c) => { const i = r * 10 + c, p = by[s.cells[i]]; return `<button class="sq${i === sq ? " win" : ""}${me && p === me ? " mine" : ""}" data-sq="${i}" aria-label="${p ? esc(p.name) : "Open square"}" style="${p ? `background:${color(p.color)}` : ""}">${p ? `<img src="icons/${esc(p.icon)}.svg" alt="">` : ""}</button>`; }).join("")).join("")}</div><div class="axis side" style="background:${tc.home};color:${tc.homeInk}">${esc(l.home.name)} down the side</div><p class="key" id="key" role="status">${about(picked, by)}</p>`);
-  h += fold("players", `Players (${s.players.length})`, `<ul>${s.players.map((p) => `<li>${face(p, 1)}<span><b>${esc(p.name)}</b>${p.host ? '<span class="tag">Host</span>' : p.admin ? '<span class="tag">Admin</span>' : ""}</span><span class="r">${p.n}</span></li>`).join("")}</ul>`);
+  h += fold("players", `Players (${s.players.length})`, `<ul>${s.players.map((p) => `<li>${face(p, 1)}<span><b>${esc(p.name)}</b>${p.admin ? '<span class="tag">Admin</span>' : ""}</span><span class="r">${p.n}</span></li>`).join("")}</ul>`);
   h += fold("help", "How it works", `<p>When the board locks, every row and column gets a random number from 0 to 9.</p><p>At the end of each quarter, take the last digit of each team's score. Whoever has the square where they meet wins.</p><p>Payouts are ${s.results.map((r, i) => `${r.pct}% ${["after the 1st quarter", "at halftime", "after the 3rd quarter", "for the final score, including overtime"][i]}`).join(", ")}. If nobody owns the winning square, the money rolls to the next quarter.</p>`);
-  h += `<div style="margin-top:8px">${s.locked ? `<p style="margin:0"><button class="link" data-do="invite">Share this game</button></p>` : ""}${me ? `<p style="margin:0"><button class="link" data-do="mylink">Use another phone</button></p>` : ""}${s.host || games().length > 1 ? `<p style="margin:0"><button class="link" data-do="home">Other games</button></p>` : ""}</div>`;
+  h += `<div style="margin-top:8px">${s.locked ? `<p style="margin:0"><button class="link" data-do="invite">Share this game</button></p>` : ""}${me ? `<p style="margin:0"><button class="link" data-do="mylink">Use another phone</button></p>` : ""}${s.admin || games().length > 1 ? `<p style="margin:0"><button class="link" data-do="home">Other games</button></p>` : ""}</div>`;
   $("rest").innerHTML = h;
 }
 const about = (i, by = SQ.byId(s)) => { if (i < 0) return "Tap a square to see who has it."; const p = by[s.cells[i]]; return `${p ? esc(p.name) : "Open square"}${s.locked ? `: ${esc(s.live.away.abbr)} ${s.cols[i % 10]}, ${esc(s.live.home.abbr)} ${s.rows[Math.floor(i / 10)]}` : ""}`; };
@@ -255,9 +254,9 @@ function adminPanel(left) {
   const list = [...s.players].sort((a, b) => (b.cost - b.paid > 0) - (a.cost - a.paid > 0) || a.full.localeCompare(b.full));
   return `<div style="margin-top:14px">${s.locked ? (s.live.state === "pre" ? `<button class="btn alt" data-do="reopen">Reopen the board</button>` : "") : `<button class="btn" data-do="lock">Lock board and draw numbers</button><p class="dim" style="margin:8px 0 0">${left ? `${left} of 100 squares are still open.` : "The board is full."}</p>`}</div>
     <div class="row" style="margin-top:12px"><button class="ghost" data-do="invite">Invite</button><button class="ghost" data-do="tv">Show on TV</button><button class="ghost" data-do="score">${s.live.manual ? "Scores: by hand" : "Fix scores"}</button></div>
-    <div class="note"><div class="owe"><span>Collected</span><b>${money(paid)}</b></div><p class="dim" style="margin-top:4px">of ${money(due)}. Tap a name to change squares, resend a link or make someone an admin.</p></div>
-    <div style="margin-top:10px">${list.map((p) => `<div class="pl"><button class="item" data-player="${p.id}">${face(p, 1)}<span><b>${esc(p.full)}</b><small>${words(p.n, "square")}, ${owes(p)}${p.host ? ", host" : p.admin ? ", admin" : ""}</small></span></button>${p.cost > p.paid ? `<button class="btn" data-paid="${p.id}" aria-label="Mark ${esc(p.full)} paid">Paid</button>` : ""}</div>`).join("") || `<p class="dim">Nobody has joined yet.</p>`}</div>
-    <p style="margin:14px 0 0"><button class="link" data-do="home">Other games</button></p>${s.host ? `<p style="margin:0"><button class="link" data-do="delete">Delete this game</button></p>` : ""}`;
+    <div class="note"><div class="owe"><span>Collected</span><b>${money(paid)}</b></div><p class="dim" style="margin-top:4px">of ${money(due)}. Tap a name to change squares or resend their link.</p></div>
+    <div style="margin-top:10px">${list.map((p) => `<div class="pl"><button class="item" data-player="${p.id}">${face(p, 1)}<span><b>${esc(p.full)}</b><small>${words(p.n, "square")}, ${owes(p)}${p.admin ? ", admin" : ""}</small></span></button>${p.cost > p.paid ? `<button class="btn" data-paid="${p.id}" aria-label="Mark ${esc(p.full)} paid">Paid</button>` : ""}</div>`).join("") || `<p class="dim">Nobody has joined yet.</p>`}</div>
+    <p style="margin:14px 0 0"><button class="link" data-do="home">Other games</button></p><p style="margin:0"><button class="link" data-do="delete">Delete this game</button></p>`;
 }
 function total() { $("go").textContent = n ? `Get ${words(n, "square")} for ${money(n * s.price)}` : "Choose how many squares"; }
 const pick = (i) => { icon = i; chose = true; icons(); };
@@ -310,7 +309,7 @@ document.addEventListener("click", async (e) => {
     case "lock": { const left = 100 - SQ.sold(s); if (await sure("Lock the board?", `Numbers are drawn right away and nobody else can join or add squares.${left ? ` ${left} squares are unsold. If one wins, that money rolls to the next quarter.` : ""}`, "Lock and draw")) act("lock"); return; }
     case "reopen": if (await sure("Reopen the board?", "The current numbers are thrown out. New ones are drawn when you lock it again.", "Reopen")) act("reopen"); return;
     case "score": return scores();
-    case "delete": if (await sure("Delete this game?", "The board, players and payment records are gone for good.", "Delete game")) run(async () => { await call("sq_delete", { p_host: host(), p_code: code }); store("games", JSON.stringify(games().filter((g) => g.code !== code))); history.replaceState(null, "", base); home(); }); return;
+    case "delete": if (await sure("Delete this game?", "The board, players and payment records are gone for good.", "Delete game")) run(async () => { await admin("delete"); store("games", JSON.stringify(games().filter((g) => g.code !== code))); history.replaceState(null, "", base); home(); }); return;
   }
 });
 // A personal sign-in link, ready to text or copy.
@@ -330,13 +329,11 @@ function playerMenu(id) {
   open(`<h3>${esc(p.full)}</h3><p>${p.n} square${p.n === 1 ? "" : "s"}, ${money(p.cost)}. ${o > 0 ? `Owes ${money(o)}.` : o < 0 ? `Overpaid by ${money(-o)}.` : "Paid up."}</p>
     <button class="btn" data-m="paid">${paidUp && !o ? "Mark as not paid" : `Mark ${money(p.cost)} paid`}</button>
     ${s.locked ? "" : `<div class="row"><button class="btn alt" data-m="drop">Remove 1 square</button><button class="btn alt" data-m="add">Add 1 square</button></div>`}
-    ${s.host || !p.admin ? `<button class="btn alt" data-m="link">Resend their sign-in link</button>` : ""}
-    ${s.host && !p.host ? `<button class="btn alt" data-m="admin">${p.admin ? "Remove admin" : "Make admin"}</button>` : ""}
-    ${s.locked || (p.host && !s.host) ? "" : `<button class="btn alt" data-m="remove">Remove player</button>`}`);
+    <button class="btn alt" data-m="link">Resend their sign-in link</button>
+    ${s.locked ? "" : `<button class="btn alt" data-m="remove">Remove player</button>`}`);
   $("dbody").onclick = async (e) => {
     const m = e.target.closest("[data-m]")?.dataset.m; if (!m) return;
     if (m === "paid") again("paid", { on: !(paidUp && !o) }); if (m === "add") again("add"); if (m === "drop") again("drop");
-    if (m === "admin") again("admin", { on: !p.admin }, p.admin ? "No longer an admin" : "They're an admin now");
     if (m === "link") run(async () => { const r = await admin("link", { player: id }); send(`Link for ${esc(p.full)}`, "It signs them back in on any phone. Send it only to them.", r.token); });
     if (m === "remove") { $("dlg").close(); await new Promise((r) => setTimeout(r)); if (await sure(`Remove ${esc(p.full)}?`, "Their squares go back on the board for other people.", "Remove player")) act("remove", { player: id }, "Player removed"); }
   };

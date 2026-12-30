@@ -1,5 +1,5 @@
 // Local preview with a pretend database and a pretend NFL game. No internet needed.
-// Run: npm run dev   then open http://localhost:8098   (host passcode: test pass)
+// Run: npm run dev   then open http://localhost:8098   (sign in to host as Chris Host)
 // Change the pretend game: curl localhost:8098/sim -d '{"state":"in","period":2,"q":[[7,3],[3,0]],"detail":"8:12 - 2nd"}'
 import http from "node:http"; import fs from "node:fs"; import { fresh, event } from "./db.mjs";
 const port = +(process.env.PORT || 8098), root = new URL("..", import.meta.url).pathname, { rpc, espn, tick } = await fresh("squares_dev");

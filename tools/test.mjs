@@ -11,8 +11,8 @@ await espn("scoreboard?dates=2026&seasontype=3&week=4", { events: [ev({ id: "100
 await tick();
 
 await db.query("delete from test.espn where path like '%week=18'"); await db.query("delete from squares.config where key = 'schedule'"); await tick(); // one week missing
-await bad(rpc("sq_login", { p_pass: "nope" }), /passcode/);
-const { host } = await rpc("sq_login", { p_pass: " Test Pass " });
+await bad(rpc("sq_host", { p_first: "Sam", p_last: "Reed" }), /Only the hosts/);
+const { host } = await rpc("sq_host", { p_first: " chris ", p_last: "HOST" });
 await bad(rpc("sq_home", { p_host: "x" }), /Sign in/); await bad(rpc("sq_create", { p_host: null, p_event: "999", p_name: "x", p_price: 500, p_payouts: [20, 20, 20, 40] }), /Sign in/);
 assert.deepEqual((await rpc("sq_home", { p_host: host })).schedule.map((x) => x.id).sort(), ["1001", "999"]); ok("host sign-in and schedule (Super Bowl shown, other undecided games hidden)");
 
@@ -21,19 +21,23 @@ await bad(make({ p_payouts: [20, 20, 20, 30] }), /100%/); await bad(make({ p_pay
 let code = await make(); assert.match(code, /^[A-Z]{4}$/);
 const join = (first, last, icon, k, h = null, c = code) => rpc("sq_join", { p_code: c, p_first: first, p_last: last, p_icon: icon, p_n: k, p_host: h }).then((r) => r.token);
 const state = (o = {}, c = code) => rpc("sq_state", { p_code: c, ...o });
-const chris = await join("Chris", "Alvey", "shark", 10, host), sam = await join("Sam", "Reed", "pizza", 20);
+const chris = await join("Chris", "Host", "shark", 10), sam = await join("Sam", "Reed", "pizza", 20);
 await bad(join(" sam ", "REED", "goat", 1), /already playing/); await bad(join("Al", "Bee", "pizza", 1), /icon/); await bad(join("Al", "Bee", "<x>", 1), /icon/); await bad(join("Al", "", "goat", 1), /name/); await bad(join("Al", "Bee", "goat", 71), /Only 70/); await bad(join("Al", "Bee", "goat", 0), /at least 1/);
 await join("Sam", "Rollins", "goat", 5);
-let s = await state(); assert.deepEqual(s.players.map((p) => p.name), ["Chris A", "Sam Re", "Sam Ro"]);
-assert.equal(s.cells.filter(Boolean).length, 35); assert.equal(s.me, null); assert.equal(s.admin, false); assert.ok(!JSON.stringify(s).includes("Alvey") && !("paid" in s.players[0])); ok("joining, name clashes, and no private details for strangers");
+let s = await state(); assert.deepEqual(s.players.map((p) => p.name), ["Chris H", "Sam Re", "Sam Ro"]);
+assert.equal(s.cells.filter(Boolean).length, 35); assert.equal(s.me, null); assert.equal(s.admin, false); assert.ok(!JSON.stringify(s).includes("Host") && !("paid" in s.players[0])); ok("joining, name clashes, and no private details for strangers");
 assert.equal((await state({ p_rev: s.rev })).same, true);
 
 await rpc("sq_add", { p_code: code, p_tok: sam, p_n: 5 }); s = await state({ p_tok: sam }); assert.equal(s.me.cost, 12500); assert.equal(s.players[1].n, 25);
 const admin = (p_do, args = {}, tok = null, h = host) => rpc("sq_admin", { p_code: code, p_tok: tok, p_host: h, p_do, p_args: args });
 const samId = s.players[1].id, chrisId = s.players[0].id;
-await bad(admin("lock", {}, sam, null), /Only admins/); await admin("admin", { player: samId, on: true }); await bad(admin("admin", { player: samId, on: true }, sam, null), /Only the host/); await bad(admin("remove", { player: chrisId }, sam, null), /Only the host/); await bad(admin("link", { player: chrisId }, sam, null), /Only the host/);
-await admin("paid", { player: samId, on: true }, sam, null); s = await state({ p_tok: sam }); assert.equal(s.players[1].paid, 12500); assert.equal(s.players[1].full, "Sam Reed");
-await admin("add", { player: samId }); await admin("drop", { player: samId }); assert.equal((await admin("link", { player: samId })).token, sam); ok("admin roles, paid, add and remove squares");
+await bad(admin("lock", {}, sam, null), /Only admins/);
+await admin("paid", { player: samId, on: true }, chris, null); s = await state({ p_tok: chris }); assert.equal(s.admin, true); assert.equal(s.players[1].paid, 12500); assert.equal(s.players[1].full, "Sam Reed");
+// Typing a host's name must not open somebody else's game, and a host's name can't join twice.
+const fake = (await rpc("sq_host", { p_first: "Chris", p_last: "Host" })).host;
+await bad(admin("lock", {}, null, fake), /Only admins/); await bad(admin("delete", {}, null, fake), /Only admins/); assert.equal((await state({ p_host: fake })).admin, false); assert.equal((await rpc("sq_home", { p_host: fake })).games.length, 0); await bad(join("Chris", "Host", "crab", 1), /already playing/);
+const pat = await join("Pat", "Host", "crab", 1); s = await state({ p_tok: pat }); assert.equal(s.admin, true); await admin("remove", { player: s.me.id }, chris, null);
+await admin("add", { player: samId }); await admin("drop", { player: samId }); assert.equal((await admin("link", { player: samId })).token, sam); ok("admins by name, no access from a typed name alone, paid, add and remove squares");
 
 const key = "ab".repeat(12), again = () => rpc("sq_join", { p_code: code, p_first: "Wi", p_last: "Fi", p_icon: "robot", p_n: 1, p_key: key });
 assert.equal((await again()).token, key); assert.equal((await again()).token, key); s = await state({ p_tok: key }); assert.equal(s.cells.filter((x) => x === s.me.id).length, 1); await admin("remove", { player: s.me.id }); ok("joining twice after a dropped connection keeps one spot");
@@ -42,7 +46,7 @@ assert.equal((await again()).token, key); assert.equal((await again()).token, ke
 const race = await Promise.allSettled(Array.from({ length: 20 }, (_, i) => join("Racer", "N" + i, "icon-" + i, 4)));
 s = await state(); assert.equal(race.filter((r) => r.status === "fulfilled").length, 15); assert.equal(s.cells.filter(Boolean).length, 100); assert.equal(new Set(s.players.map((p) => p.color)).size, s.players.length); ok("20 people joining at once: no oversell, no shared squares");
 
-assert.equal(s.cols, null); await admin("lock", {}, sam, null); s = await state();
+assert.equal(s.cols, null); await admin("lock", {}, chris, null); s = await state();
 for (const d of [s.cols, s.rows]) assert.deepEqual([...d].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
 await bad(join("Late", "Guy", "goat", 1), /locked/); await bad(rpc("sq_add", { p_code: code, p_tok: sam, p_n: 1 }), /locked/); await bad(admin("remove", { player: samId }), /Reopen/); await bad(admin("lock"), /already/);
 await admin("reopen"); assert.equal((await state()).cols, null); await admin("lock"); s = await state(); ok("lock draws digits 0-9 on both sides; reopen clears them");
@@ -69,5 +73,5 @@ await admin("score", { manual: { q: [score(empty), score(mine), score(empty), sc
 assert.deepEqual(s.results.map((r) => r.to), [null, s.players[0].id, null, s.players[0].id]); assert.equal(s.results[1].cents, 2 * cut); assert.equal(s.results[1].cents + s.results[3].cents, pot); ok("unsold winners roll over and every cent is paid out");
 
 await bad(db.query("set role anon; select * from squares.players"), /permission denied/); await db.query("reset role").catch(() => {});
-await bad(rpc("sq_state", { p_code: "ZZZZZ" }), /No game/); await rpc("sq_delete", { p_host: host, p_code: code }); await bad(state(), /No game/); ok("tables are closed to the public; deleting works");
+await bad(rpc("sq_state", { p_code: "ZZZZZ" }), /No game/); await admin("delete"); await bad(state(), /No game/); ok("tables are closed to the public; deleting works");
 await db.end(); console.log("all passed");

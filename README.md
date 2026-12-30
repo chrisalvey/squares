@@ -17,6 +17,6 @@ A 100-square football board for parties. Friends join from their phones, the TV 
 
 Scores come from ESPN's unofficial public feed, which can change without notice. Admins can type scores in by hand.
 
-It shares a Supabase project with Football Bingo but keeps its tables in a separate `squares` schema. The host passcode is stored only as a hash in `squares.config`.
+It shares a Supabase project with Football Bingo but keeps its tables in a separate `squares` schema. The admins' names are in `squares.config` under `admins`. They can start games and are admins of any game they join; `004_admins_by_name.sql` explains the safeguards.
 
 Icons are from Microsoft's Fluent Emoji (MIT license), plus a few drawn for this game. Fonts are Barlow Condensed and Alfa Slab One (SIL Open Font License).
