@@ -84,10 +84,11 @@ dialog input,dialog select{border:2px solid #cfcbe0}dialog .btn{margin-top:10px}
     <div id="top"></div>
     <form id="join" hidden>
       <p class="dim" id="terms" style="margin:14px 0"></p>
-      <details id="already" style="margin:0 0 14px"><summary>Already playing?</summary><div id="alreadyhelp" style="padding-bottom:14px"></div></details>
-      <div class="two"><input id="first" maxlength="20" autocomplete="given-name" autocapitalize="words" placeholder="First name" aria-label="First name"><input id="last" maxlength="30" autocomplete="family-name" autocapitalize="words" placeholder="Last name" aria-label="Last name"></div>
-      <div class="lab">Pick your icon</div><div class="icons" id="icons"></div>
-      <div class="lab">How many squares?</div><div class="nums" id="nums"></div>
+      <select id="pick" aria-label="Your name"></select>
+      <div class="two" id="typed" hidden style="margin-top:10px"><input id="first" maxlength="20" autocomplete="given-name" autocapitalize="words" placeholder="First name" aria-label="First name"><input id="last" maxlength="30" autocomplete="family-name" autocapitalize="words" placeholder="Last name" aria-label="Last name"></div>
+      <div class="note" id="ask" hidden></div>
+      <div id="fresh"><div class="lab">Pick your icon</div><div class="icons" id="icons"></div>
+      <div class="lab">How many squares?</div><div class="nums" id="nums"></div></div>
       <button class="btn" id="go" style="margin-top:20px"></button><p class="err" id="jerr" role="alert"></p>
     </form>
     <div id="rest"></div>
@@ -102,7 +103,7 @@ const $ = (i) => document.getElementById(i), { esc, money, store, color } = SQ;
 const base = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "");
 // Where the money goes. The amount and the player's name are filled in for them.
 const PAY = { venmo: (c, who) => `https://venmo.com/u/Thomas-Alvey-2?txn=pay&amount=${(c / 100).toFixed(2)}&note=${encodeURIComponent("Squares - " + who)}`, paypal: (c) => `https://paypal.me/ThomasAlvey/${c % 100 ? (c / 100).toFixed(2) : c / 100}` };
-let code = "", s = null, at = null, timer = 0, icon = "", chose = false, offer = [], n = 1, busy = false, picked = -1, tab = "";
+let code = "", s = null, at = null, timer = 0, icon = "", chose = false, offer = [], n = 1, busy = false, picked = -1, tab = "", names = null, namesRev = -1;
 const call = (fn, args) => new Promise((ok, no) => SQ.call(fn, args, (e, j, known) => (e ? no(Object.assign(new Error(e), { known })) : ok(j))));
 const tok = (c = code) => store("me." + c) || null, host = () => store("host") || null;
 const face = (p, small) => `<span class="ic${small ? " s" : ""}" style="background:${p ? color(p.color) : "#fff"}"><img src="icons/${p ? esc(p.icon) : "ghost"}.svg" alt=""></span>`;
@@ -151,7 +152,7 @@ function start() {
   code = m[1].toUpperCase(); s = null; icon = ""; chose = false; offer = []; n = 1; picked = -1; tab = "";
   // A personal link signs this phone in, then drops the secret part so it isn't shared by accident.
   if (t) { store("me." + code, t[1]); history.replaceState(null, "", base + "?g=" + code); }
-  $("home").hidden = true; $("play").hidden = false; $("gname").textContent = "Loading"; $("top").innerHTML = $("rest").innerHTML = ""; $("join").hidden = $("tabs").hidden = true; $("jerr").textContent = ""; $("already").open = false; $("first").value = store("first"); $("last").value = store("last"); load();
+  $("home").hidden = true; $("play").hidden = false; $("gname").textContent = "Loading"; $("top").innerHTML = $("rest").innerHTML = ""; $("join").hidden = $("tabs").hidden = true; $("jerr").textContent = ""; names = null; namesRev = -1; $("pick").innerHTML = ""; $("first").value = store("first"); $("last").value = store("last"); load();
 }
 window.onpopstate = start;
 async function load() {
@@ -211,9 +212,28 @@ function icons() {
 }
 const label = (i) => SQ.ICONS.flatMap(([, l]) => l).find((x) => x[0] === i)[1];
 const iconBtn = (i) => `<button type="button" data-icon="${i}" aria-label="${label(i)}" aria-pressed="${icon === i}"><img src="icons/${i}.svg" alt=""></button>`;
-// The game code alone can't tell who you are, so say how to sign in again.
-const AGAIN = `<p>Don't sign up again. On the phone or computer you joined with, open this game, scroll to the bottom of your squares and tap "Use another phone". Then scan the code it shows.</p><p style="margin:0">Can't get to it? Ask the host to resend your sign-in link.</p>`;
-$("alreadyhelp").innerHTML = AGAIN;
+// Choose your name, the same way as Football Bingo. Someone already playing goes straight back to their squares.
+const choice = () => { const v = $("pick").value; return (names || []).find((p) => v === (p.player ? "g" + p.player : "p" + p.person)); };
+async function loadNames() {
+  const c = code, rev = s.rev; if (namesRev === rev) return; namesRev = rev;
+  try { const r = await call("sq_names", { p_code: c }); if (c !== code) return; names = r; } catch { if (c !== code) return; names ||= []; namesRev = -1; setTimeout(() => c === code && s && !$("join").hidden && loadNames(), 5000); }
+  if (s) form();
+}
+function form() {
+  const open = !s.locked && SQ.sold(s) < 100, was = $("pick").value, before = choice(), list = (names || []).filter((p) => open || p.player);
+  const val = (p) => (p.player ? "g" + p.player : "p" + p.person), opts = `<option value="">${names ? "Choose your name" : "Loading names"}</option>${list.map((p) => `<option value="${val(p)}">${esc(p.name)}${p.player && open ? " (playing)" : ""}</option>`).join("")}${open ? `<option value="new">I'm not on the list</option>` : ""}`;
+  // Redraw only when something changed, so an open menu isn't closed by a refresh.
+  if ($("pick").dataset.h !== opts || !$("pick").innerHTML) {
+    $("pick").innerHTML = opts; $("pick").dataset.h = opts;
+    const again = list.find((p) => val(p) === was || (before && p.person && p.person === before.person)) || (!was && list.find((p) => p.person && p.person === store("person")));
+    $("pick").value = again ? val(again) : was === "new" && open ? "new" : "";
+  }
+  const p = choice(), back = !!p?.player;
+  $("typed").hidden = $("pick").value !== "new"; $("fresh").hidden = !open || back; $("go").hidden = (!open && !back) || (back && p.admin);
+  $("ask").hidden = !back; if (back) $("ask").innerHTML = p.admin ? `<p>${esc(p.name)} can run this game, so signing in takes one more step. On the phone or computer you joined with, open this game, scroll to the bottom of your squares and tap "Use another phone". Then scan the code it shows.</p>` : `<p>You're already in this game. Your squares are waiting.</p>`;
+  if (back) $("go").textContent = "Go to my squares"; else total();
+}
+$("pick").onchange = () => { $("jerr").textContent = ""; form(); if (!$("typed").hidden) $("first").focus(); };
 const fold = (id, title, body) => `<details data-fold="${id}" ${folds.has(id) ? "open" : ""}><summary>${title}</summary><div>${body}</div></details>`, folds = new Set();
 $("rest").addEventListener("toggle", (e) => { const f = e.target.dataset.fold; if (f) e.target.open ? folds.add(f) : folds.delete(f); }, true);
 function payCard(me) {
@@ -228,11 +248,12 @@ function draw() {
   const team = (t, bg, fg) => `<div class="tm" style="background:${bg};color:${fg}">${SQ.logo(t)}${esc(t.name)}${live ? `<em>${t.score}</em>` : ""}</div>`;
   $("top").innerHTML = joining && !run ? `<p style="margin:0;font-size:20px">${esc(l.away.name)} at ${esc(l.home.name)}, ${esc(SQ.status(s))}</p>`
     : `<div class="sb">${team(l.away, tc.away, tc.awayInk)}${team(l.home, tc.home, tc.homeInk)}<div class="clock">${esc(SQ.status(s))}</div></div>${SQ.stale(s, at) ? `<p class="err">New scores are delayed. Still trying.</p>` : ""}${s.locked && live ? nowCard(by, me) : ""}`;
-  $("join").hidden = !joining || run;
+  $("join").hidden = !!me || run || !s.players.length && !joining;
   if (joining) {
     $("terms").textContent = `${money(s.price)} a square. You get random squares, and winners are paid every quarter.${left < 25 ? ` Only ${left} left!` : ""}`;
-    icons(); if (!$("nums").innerHTML) { $("nums").innerHTML = nums(n); numbers($("nums"), (k) => { n = k; total(); }); } total();
-  }
+    icons(); if (!$("nums").innerHTML) { $("nums").innerHTML = nums(n); numbers($("nums"), (k) => { n = k; total(); }); }
+  } else $("terms").textContent = "Already playing? Choose your name to see your squares.";
+  if (!$("join").hidden) { form(); loadNames(); }
   if (run) { $("rest").innerHTML = adminPanel(left); return; }
   // While someone is signing up, the form is the only thing on the screen.
   if (joining) { $("rest").innerHTML = ""; return; }
@@ -243,7 +264,7 @@ function draw() {
     if (s.locked) h += `${near.length ? `<p style="margin:10px 0 0">You'd take the lead with: ${esc(near.join(", or "))}.</p>` : ""}<div class="chips" style="margin-top:12px">${mine.map((i) => [s.cols[i % 10], s.rows[Math.floor(i / 10)], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([a, b, i]) => `<span${i === s.square ? ' class="hot"' : ""}>${esc(l.away.abbr)} ${a}, ${esc(l.home.abbr)} ${b}</span>`).join("")}</div>`;
     h += payCard(me);
     if (!s.locked) h += `<div class="row" style="margin-top:14px"><button class="btn alt" data-do="invite">Invite</button>${left ? `<button class="btn alt" data-do="more">Get more</button>` : ""}</div>`;
-  } else h += `<div class="note"><p>${s.locked ? "The board is locked, so you can't join this one." : "Every square is taken."} You can still follow along here.</p></div>${fold("again", "Already playing?", AGAIN)}`;
+  } else h += `<div class="note"><p>${s.locked ? "The board is locked, so you can't join this one." : "Every square is taken."} You can still follow along here.</p></div>`;
   if (s.locked) h += `<h2>Winners</h2><ul>${s.results.map((r, i) => { const p = by[r.to]; return `<li>${r.done && p ? face(p, 1) : ""}<span><b>${r.done && p ? esc(p.name) : SQ.QN[i]}</b><small>${r.done ? `${p ? SQ.QN[i] + ", " : ""}${esc(l.away.abbr)} ${r.score[0]}, ${esc(l.home.abbr)} ${r.score[1]}${p ? (r.owner ? "" : " (final square was unsold)") : r.q < 4 ? ". Unsold, so it rolls over" : ". Unsold, so the host decides"}` : r.extra ? `Includes ${money(r.extra)} rolled over` : "Not yet"}</small></span><span class="r">${money(r.cents)}</span></li>`; }).join("")}</ul>`;
   const sq = s.square ?? -1, H = (d, on) => `<div class="h${on ? " on" : ""}">${d}</div>`;
   h += fold("board", "See the board", `<div class="axis" style="background:${tc.away};color:${tc.awayInk}">${esc(l.away.name)} across</div><div class="board"><i></i>${[...Array(10).keys()].map((c) => H(s.cols ? s.cols[c] : "?", sq >= 0 && sq % 10 === c)).join("")}${[...Array(10).keys()].map((r) => H(s.rows ? s.rows[r] : "?", sq >= 0 && Math.floor(sq / 10) === r) + [...Array(10).keys()].map((c) => { const i = r * 10 + c, p = by[s.cells[i]]; return `<button class="sq${i === sq ? " win" : ""}${me && p === me ? " mine" : ""}" data-sq="${i}" aria-label="${p ? esc(p.name) : "Open square"}" style="${p ? `background:${color(p.color)}` : ""}">${p ? `<img src="icons/${esc(p.icon)}.svg" alt="">` : ""}</button>`; }).join("")).join("")}</div><div class="axis side" style="background:${tc.home};color:${tc.homeInk}">${esc(l.home.name)} down the side</div><p class="key" id="key" role="status">${about(picked, by)}</p>`);
@@ -267,19 +288,21 @@ const pick = (i) => { icon = i; chose = true; icons(); };
 $("icons").onclick = (e) => { const b = e.target.closest("[data-icon]"); if (b) pick(b.dataset.icon); };
 const newKey = () => [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join("");
 $("join").onsubmit = async (e) => {
-  e.preventDefault(); if (busy) return; const err = (m) => { $("jerr").textContent = m; }, first = $("first").value.trim(), last = $("last").value.trim(); err("");
-  if (!first || !last) { $(first ? "last" : "first").focus(); return err("Enter your first and last name."); }
+  e.preventDefault(); if (busy) return; const err = (m) => { $("jerr").textContent = m; }, first = $("first").value.trim(), last = $("last").value.trim(), p = choice(), typed = $("pick").value === "new"; err("");
+  if (p?.player) return run(async () => { const r = await call("sq_back", { p_code: code, p_player: p.player }); store("me." + code, r.token); if (p.person) store("person", p.person); s = null; await load(); scrollTo(0, 0); });
+  if (!p && !typed) { $("pick").focus(); return err("Choose your name."); }
+  if (typed && (!first || !last)) { $(first ? "last" : "first").focus(); return err("Enter your first and last name."); }
   if (!n) return err("Choose how many squares.");
-  busy = true; $("go").disabled = true; store("first", first); store("last", last);
+  busy = true; $("go").disabled = true; if (typed) { store("first", first); store("last", last); } else store("person", p.person);
   // The same key is sent on every try, so a dropped connection can't sign someone up twice.
   if (!store("key." + code)) store("key." + code, newKey()); const key = store("key." + code) || newKey();
   for (let tries = 0; ; tries++) {
-    try { const r = await call("sq_join", { p_code: code, p_first: first, p_last: last, p_icon: icon, p_n: n, p_host: host(), p_key: key }); store("me." + code, r.token); s = null; await load(); scrollTo(0, 0); toast("You're in!"); break; }
+    try { const r = typed ? await call("sq_join", { p_code: code, p_first: first, p_last: last, p_icon: icon, p_n: n, p_host: host(), p_key: key }) : await call("sq_pick", { p_code: code, p_person: p.person, p_icon: icon, p_n: n, p_key: key }); store("me." + code, r.token); s = null; await load(); scrollTo(0, 0); toast("You're in!"); break; }
     catch (x) {
       s = null; const auto = !chose; await load(); if (!s) { err(x.message); break; }
       // Someone else grabbed the icon we suggested: quietly try the next one.
       if (/took that icon/.test(x.message) && auto && tries < 4) continue;
-      err(x.message); break;
+      err(/is already playing/.test(x.message) ? "That name is already playing. Choose it from the list to get back in." : x.message); break;
     }
   }
   busy = false; $("go").disabled = false;

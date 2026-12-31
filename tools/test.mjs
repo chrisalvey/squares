@@ -74,4 +74,13 @@ assert.deepEqual(s.results.map((r) => r.to), [null, s.players[0].id, null, s.pla
 
 await bad(db.query("set role anon; select * from squares.players"), /permission denied/); await db.query("reset role").catch(() => {});
 await bad(rpc("sq_state", { p_code: "ZZZZZ" }), /No game/); await admin("delete"); await bad(state(), /No game/); ok("tables are closed to the public; deleting works");
+
+await espn("scoreboard/999", ev()); code = await make(); const list = async () => rpc("sq_names", { p_code: code }), called = async (x) => (await list()).find((p) => p.name === x);
+await join("Chris", "Host", "crown", 2); await join("New", "Person", "duck", 1); let l = await list();
+assert.deepEqual(l.map((p) => p.name), ["Chris H", "Jamie F", "New P", "Pat H", "Robin St", "Robin Sw", "Taylor R"]); assert.ok(!JSON.stringify(l).includes("Stone"));
+const jamie = await called("Jamie F"), pick = (person, icon, o = {}) => rpc("sq_pick", { p_code: code, p_person: person, p_icon: icon, p_n: 3, ...o }); assert.equal(jamie.player, null);
+const jt = (await pick(jamie.person, "fox")).token; s = await state({ p_tok: jt }); assert.equal(s.me.cost, 1500); assert.equal(s.admin, false); await bad(pick(jamie.person, "owl"), /already playing/); await bad(pick("00000000-0000-0000-0000-000000000000", "owl"), /isn't on the list/);
+assert.equal((await rpc("sq_back", { p_code: code, p_player: (await called("Jamie F")).player })).token, jt); await rpc("sq_back", { p_code: code, p_player: (await called("New P")).player });
+await bad(rpc("sq_back", { p_code: code, p_player: (await called("Chris H")).player }), /Use another phone/); await admin("lock"); await bad(pick((await called("Taylor R")).person, "owl"), /locked/);
+assert.equal((await rpc("sq_back", { p_code: code, p_player: (await called("Jamie F")).player })).token, jt); await db.query("drop table public.people"); assert.equal((await list()).length, 3); ok("names from the Bingo list; players get back in by name, admins don't");
 await db.end(); console.log("all passed");
