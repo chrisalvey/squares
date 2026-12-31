@@ -19,6 +19,6 @@ Scores come from ESPN's unofficial public feed, which can change without notice.
 
 It shares a Supabase project with Football Bingo but keeps its tables in a separate `squares` schema. The admins' names are in `squares.config` under `admins`. They can start games and are admins of any game they join; `004_admins_by_name.sql` explains the safeguards.
 
-Players choose their name from Football Bingo's list, read live from its `people` table. Anyone not on it can type a name. Choosing the name of someone already playing signs in as them, except for admins, who use "Use another phone".
+Players choose their name from Football Bingo's list, read live from its `people` table. Anyone not on it can type a name, which is saved in `squares.people` for next time. Choosing the name of someone already playing signs in as them, except for admins, who use "Use another phone".
 
 Icons are from Microsoft's Fluent Emoji (MIT license), plus a few drawn for this game. Fonts are Barlow Condensed and Alfa Slab One (SIL Open Font License).

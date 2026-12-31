@@ -14,7 +14,7 @@
 :root{--night:#17142e;--panel:#241f47;--line:#3f3870;--dim:#bdb6e6;--gold:#ffd23f;--paper:#fff;--ink:#17142e;--red:#ff8a70}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--night);color:#fff;font:600 18px/1.35 "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+body{margin:0;background:var(--night);color:#fff;font:600 20px/1.4 "Barlow Condensed","Arial Narrow",Arial,sans-serif}
 main{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -26,28 +26,30 @@ p{margin:0 0 12px}.dim{color:var(--dim)}
 .btn:disabled{opacity:.5}.btn.alt{background:none;border:2px solid currentColor;color:inherit}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 .ghost{background:none;border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:700;white-space:nowrap}
-.link{background:none;border:0;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:700;color:var(--dim)}
+.link{background:none;border:0;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:700;color:var(--dim);text-align:left}
 label,.lab{display:block;font-weight:700;margin:18px 0 6px}
 input,select{width:100%;height:52px;border-radius:12px;border:0;background:var(--paper);color:var(--ink);padding:0 14px;font-size:20px;font-weight:700}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.four label{margin:0 0 4px;font-size:16px}
 .err{color:var(--red);font-weight:700;margin:12px 0 0}.err:empty{display:none}
 .item{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:var(--panel);border:0;border-radius:12px;padding:12px 14px;margin:0 0 8px;min-height:60px}
-.item b{display:block;font-size:20px;font-weight:800;line-height:1.15}.item small{color:var(--dim);font-size:16px}.item .r{margin-left:auto;text-align:right;white-space:nowrap}
+.item b{display:block;font-size:20px;font-weight:800;line-height:1.15}.item small{color:var(--dim);font-size:18px}.item .r{margin-left:auto;text-align:right;white-space:nowrap}
 /* score */
 .sb{border-radius:14px;overflow:hidden;margin:10px 0 0}
 .tm{display:flex;align-items:center;gap:10px;height:54px;padding:0 16px;font-size:23px;font-weight:800}.tm .logo{width:36px;height:36px;object-fit:contain}.tm em{margin-left:auto;font:400 32px "Alfa Slab One",Rockwell,Georgia,serif}
 .clock{background:var(--panel);text-align:center;padding:7px;font-weight:700}
 /* winning now */
 .now{background:var(--gold);color:var(--ink);border-radius:14px;padding:14px 16px;margin:12px 0 0;display:flex;gap:14px;align-items:center}
-.now .ic{box-shadow:0 0 0 3px #fff}.now h2{margin:0;font-size:19px}.now strong{display:block;font-size:30px;line-height:1.1;font-weight:800;overflow-wrap:anywhere}.now p{margin:2px 0 0;font-size:17px;line-height:1.25}
+.now .ic{box-shadow:0 0 0 3px #fff}.now h2{margin:0;font-size:22px}.now strong{display:block;font-size:30px;line-height:1.1;font-weight:800;overflow-wrap:anywhere}.now p{margin:4px 0 0;font-size:20px;line-height:1.25}
 .now.me{animation:me 1.4s ease-in-out infinite}@keyframes me{50%{box-shadow:0 0 0 5px #fff}}
 .note{background:var(--panel);border-radius:14px;padding:14px 16px;margin:12px 0 0}.note p:last-child{margin:0}
 .ic{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%}.ic img{width:42px;height:42px}.ic.s{width:38px;height:38px}.ic.s img{width:26px;height:26px}
 /* lists */
 ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
-li b{font-weight:800;font-size:19px;overflow-wrap:anywhere}li small{display:block;color:var(--dim);font-size:16px}li .r{margin-left:auto;font-weight:800;white-space:nowrap}
-.tag{display:inline-block;background:var(--gold);color:var(--ink);border-radius:6px;font-size:14px;font-weight:800;padding:0 7px;margin-left:6px;vertical-align:2px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--panel);border-radius:8px;padding:5px 10px;font-weight:700}.chips .hot{background:var(--gold);color:var(--ink)}
+li b{font-weight:800;font-size:21px;overflow-wrap:anywhere}li small{display:block;color:var(--dim);font-size:18px}li .r{margin-left:auto;font-weight:800;white-space:nowrap}
+.tag{display:inline-block;background:var(--gold);color:var(--ink);border-radius:6px;font-size:16px;font-weight:800;padding:0 7px;margin-left:6px;vertical-align:2px}
+.mine10{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));align-items:start;gap:8px;margin:12px 0 0}.mine10 div{background:#fff;color:var(--ink);border-radius:10px;overflow:hidden}.mine10 span{display:flex;justify-content:space-between;align-items:center;padding:3px 12px;font-weight:800;font-size:19px}.mine10 b{font-size:28px;line-height:1.15}.mine10 .hot{box-shadow:0 0 0 5px var(--gold)}.mine10 em{display:block;background:var(--gold);text-align:center;font-style:normal;font-weight:800}
+.win h2{margin:22px 0 6px}.win p{margin:0 0 6px}
+.step{font-size:22px;font-weight:800;margin:24px 0 8px}.pic{display:flex;align-items:center;gap:14px;margin:18px 0 0}.pic .ic{width:54px;height:54px;background:#fff}.pic .ic img{width:36px;height:36px}.pic button{color:#fff}
 .owe{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.owe b{font:400 28px "Alfa Slab One",Rockwell,Georgia,serif}
 /* board */
 .board{display:grid;grid-template-columns:22px repeat(10,1fr);gap:2px}
@@ -63,7 +65,7 @@ li b{font-weight:800;font-size:19px;overflow-wrap:anywhere}li small{display:bloc
 .gname{color:var(--dim);margin:12px 0 6px;font-weight:700}
 .nums{display:grid;grid-template-columns:repeat(5,1fr) 1.4fr;gap:7px}.nums button{min-height:52px;border:0;border-radius:12px;background:var(--panel);font-size:23px;font-weight:800;padding:0}.nums button[aria-pressed=true]{background:var(--gold);color:var(--ink);box-shadow:0 0 0 3px #fff}.nums input{padding:0 4px;text-align:center}.nums input::placeholder{color:#6b6590}
 dialog .nums input{font-size:17px}dialog .nums button{background:#e9e6f5}dialog .nums button[aria-pressed=true]{background:var(--gold);box-shadow:0 0 0 3px var(--ink)}
-a.btn{display:grid;place-items:center;text-decoration:none;text-align:center}.pay{background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;margin:12px 0 0}.pay .owe{margin-bottom:10px}.pay p{margin:8px 0 0;font-size:16px;color:#5d5780}.venmo{background:#0074de;color:#fff}.paypal{background:#003087;color:#fff}
+a.btn{display:grid;place-items:center;text-decoration:none;text-align:center}.pay{background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;margin:12px 0 0}.pay .owe{margin-bottom:10px}.pay p{margin:12px 0 0;color:#3d3763}.pay .btn{margin-top:10px}.pay .link{color:var(--ink)}.venmo{background:#0074de;color:#fff}.paypal{background:#003087;color:#fff}
 .you{display:flex;gap:14px;align-items:center;margin:16px 0 0}.you h2{margin:0}.you p{margin:2px 0 0;color:var(--dim)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border-radius:12px;padding:5px;margin:0 0 4px}.tabs button{border:0;background:none;border-radius:9px;min-height:44px;font-weight:800}.tabs button[aria-pressed=true]{background:#fff;color:var(--ink)}
 details{border-top:1px solid var(--line);margin-top:18px}details+details{margin-top:0}details:last-of-type{border-bottom:1px solid var(--line)}summary{min-height:56px;display:flex;align-items:center;font-weight:800;font-size:20px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;margin:-5px 6px 0 auto;border:solid var(--dim);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}details[open] summary::after{margin-top:5px;transform:rotate(-135deg)}details>div{padding-bottom:16px}
@@ -85,11 +87,12 @@ dialog input,dialog select{border:2px solid #cfcbe0}dialog .btn{margin-top:10px}
     <div id="top"></div>
     <form id="join" hidden>
       <p class="dim" id="terms" style="margin:14px 0"></p>
-      <select id="pick" aria-label="Your name"></select>
-      <div class="two" id="typed" hidden style="margin-top:10px"><input id="first" maxlength="20" autocomplete="given-name" autocapitalize="words" placeholder="First name" aria-label="First name"><input id="last" maxlength="30" autocomplete="family-name" autocapitalize="words" placeholder="Last name" aria-label="Last name"></div>
+      <label class="step" id="s1" for="pick">1. Choose your name</label>
+      <select id="pick"></select>
+      <div id="typed" hidden><label for="first">Your first name</label><input id="first" maxlength="20" autocomplete="given-name" autocapitalize="words"><label for="last">Your last name</label><input id="last" maxlength="30" autocomplete="family-name" autocapitalize="words"></div>
       <div class="note" id="ask" hidden></div>
-      <div id="fresh"><div class="lab">Pick your icon</div><div class="icons" id="icons"></div>
-      <div class="lab">How many squares?</div><div class="nums" id="nums"></div></div>
+      <div id="fresh"><div class="step">2. How many squares do you want?</div><div class="nums" id="nums"></div>
+      <div class="pic" id="icons"></div></div>
       <button class="btn" id="go" style="margin-top:20px"></button><p class="err" id="jerr" role="alert"></p>
     </form>
     <div id="rest"></div>
@@ -104,11 +107,11 @@ const $ = (i) => document.getElementById(i), { esc, money, store, color } = SQ;
 const base = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "");
 // Where the money goes. The amount and the player's name are filled in for them.
 const PAY = { venmo: (c, who) => `https://venmo.com/u/Thomas-Alvey-2?txn=pay&amount=${(c / 100).toFixed(2)}&note=${encodeURIComponent("Squares - " + who)}`, paypal: (c) => `https://paypal.me/ThomasAlvey/${c % 100 ? (c / 100).toFixed(2) : c / 100}` };
-let code = "", s = null, at = null, timer = 0, icon = "", chose = false, offer = [], n = 1, busy = false, picked = -1, tab = "", names = null, namesRev = -1;
+let code = "", s = null, at = null, timer = 0, icon = "", chose = false, n = 1, busy = false, picked = -1, tab = "", names = null, namesRev = -1;
 const call = (fn, args) => new Promise((ok, no) => SQ.call(fn, args, (e, j, known) => (e ? no(Object.assign(new Error(e), { known })) : ok(j))));
 const tok = (c = code) => store("me." + c) || null, host = () => store("host") || null;
 const face = (p, small) => `<span class="ic${small ? " s" : ""}" style="background:${p ? color(p.color) : "#fff"}"><img src="icons/${p ? esc(p.icon) : "ghost"}.svg" alt=""></span>`;
-const toast = (m) => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").classList.remove("on"), 3500); };
+const toast = (m) => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").classList.remove("on"), 5000); };
 const open = (h) => { $("dbody").innerHTML = h; if (!$("dlg").open) $("dlg").showModal(); };
 $("dclose").onclick = () => $("dlg").close(); $("dlg").onclick = (e) => { if (e.target === $("dlg")) $("dlg").close(); };
 const sure = (title, text, yes) => new Promise((r) => { open(`<h3>${title}</h3><p>${text}</p><button class="btn" id="yes">${yes}</button>`); let a = false; $("yes").onclick = () => { a = true; $("dlg").close(); }; $("dlg").addEventListener("close", () => r(a), { once: true }); });
@@ -150,7 +153,7 @@ function go(c) { history.pushState(null, "", base + "?g=" + c); start(); }
 function start() {
   const m = /[?&]g=([a-z]{4})\b/i.exec(location.search), t = /#me=([0-9a-f]{24})$/.exec(location.hash);
   if (!m) return home();
-  code = m[1].toUpperCase(); s = null; icon = ""; chose = false; offer = []; n = 1; picked = -1; tab = "";
+  code = m[1].toUpperCase(); s = null; icon = ""; chose = false; n = 1; picked = -1; tab = "";
   // A personal link signs this phone in, then drops the secret part so it isn't shared by accident.
   if (t) { store("me." + code, t[1]); history.replaceState(null, "", base + "?g=" + code); }
   $("home").hidden = true; $("play").hidden = false; $("gname").textContent = "Loading"; $("top").innerHTML = $("rest").innerHTML = ""; $("join").hidden = $("tabs").hidden = true; $("jerr").textContent = ""; names = null; namesRev = -1; $("pick").innerHTML = ""; $("first").value = store("first"); $("last").value = store("last"); load();
@@ -173,16 +176,17 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && co
 const run = async (fn) => { if (busy) return; busy = true; try { return await fn(); } catch (e) { toast(e.message); } finally { busy = false; } };
 const admin = (p_do, p_args = {}) => call("sq_admin", { p_code: code, p_tok: tok(), p_host: host(), p_do, p_args });
 const act = (d, a, m) => run(async () => { await admin(d, a); if (m) toast(m); await load(); return true; });
-const owes = (p) => { const o = p.cost - p.paid; return o > 0 ? `owes ${money(o)}` : o < 0 ? `overpaid ${money(-o)}` : "paid up"; };
+const says = (p) => p.said > p.paid && p.cost > p.paid;
+const owes = (p) => { const o = p.cost - p.paid; return says(p) ? `says they paid ${money(Math.min(p.said, p.cost) - p.paid)}` : o > 0 ? `owes ${money(o)}` : o < 0 ? `overpaid ${money(-o)}` : "paid up"; };
 
 function nowCard(by, me) {
   const l = s.live, now = SQ.current(s), score = `${esc(l.away.name)} ${l.away.score}, ${esc(l.home.name)} ${l.home.score}`;
   if (s.square != null && now) {
     const p = by[s.cells[s.square]], mine = p && me && p.id === me.id;
-    return `<div class="now${mine ? " me" : ""}">${face(p)}<div><h2>${mine ? "You're winning now!" : "Winning now"}</h2><strong>${p ? esc(p.name) : "Nobody"}</strong><p>${score}. ${p ? `${money(now.cents)} ${SQ.IF[now.q - 1]}.` : now.q < 4 ? `Unsold square, so ${money(now.cents)} would roll to the next quarter.` : `Unsold square, so ${money(now.cents)} would go to the last quarter's winner.`}</p></div></div>`;
+    return `<div class="now${mine ? " me" : ""}">${face(p)}<div><h2>${mine ? "You're winning now!" : "Winning now"}</h2><strong>${p ? esc(p.name) : "Nobody"}</strong><p>${score}. ${mine ? `If it stays like this, you win ${money(now.cents)} ${["when the 1st quarter ends", "at halftime", "when the 3rd quarter ends", "when the game ends"][now.q - 1]}.` : p ? `${money(now.cents)} ${SQ.IF[now.q - 1]}.` : now.q < 4 ? `Unsold square, so ${money(now.cents)} would roll to the next quarter.` : `Unsold square, so ${money(now.cents)} would go to the last quarter's winner.`}</p></div></div>`;
   }
   if (l.state === "post" && s.locked) { const r = s.results[3], p = by[r.to]; return p ? `<div class="now">${face(p)}<div><h2>Final winner</h2><strong>${esc(p.name)}</strong><p>${score}. Wins ${money(r.cents)}.</p></div></div>` : ""; }
-  return `<div class="note"><p>${s.locked ? "The numbers are set. Good luck!" : l.state === "pre" ? "The numbers are drawn when the host locks the board." : "The game has started. Winners show up once the host locks the board."}</p></div>`;
+  return `<div class="note"><p>${s.locked ? "The numbers are set. Good luck!" : l.state === "pre" ? "The host draws the numbers before the game." : "The game has started. Winners show up once the host locks the board."}</p></div>`;
 }
 // Which single scores would put this player on top?
 function chances(me) {
@@ -190,7 +194,7 @@ function chances(me) {
   const l = s.live, out = [];
   for (const [side, pts, what] of [["away", 3, "field goal"], ["home", 3, "field goal"], ["away", 7, "touchdown and extra point"], ["home", 7, "touchdown and extra point"]]) {
     const a = l.away.score + (side === "away" ? pts : 0), h = l.home.score + (side === "home" ? pts : 0);
-    if (s.cells[s.rows.indexOf(h % 10) * 10 + s.cols.indexOf(a % 10)] === me.id) out.push(`${l[side].name} ${what}`);
+    if (s.cells[s.rows.indexOf(h % 10) * 10 + s.cols.indexOf(a % 10)] === me.id) out.push(`${l[side].name} get a ${what}`);
   }
   return out;
 }
@@ -203,13 +207,10 @@ function numbers(box, set) {
   box.oninput = (e) => { const k = Math.max(0, parseInt(e.target.value, 10) || 0); mark(-1); set(k); };
 }
 const free = () => { const used = new Set(s.players.map((p) => p.icon)), all = SQ.ICONS.flatMap(([, l]) => l.map(([i]) => i)); return used.size >= all.length ? all : all.filter((i) => !used.has(i)); };
-// Everyone starts with an icon already picked, plus a few others to choose from.
+// Everyone gets a picture without having to choose one. They can change it if they like.
 function icons() {
-  const ok = free(); if (!ok.includes(icon)) { icon = ""; chose = false; }
-  offer = offer.filter((i) => ok.includes(i));
-  while (offer.length < 5 && offer.length < ok.length) { const i = ok[Math.floor(Math.random() * ok.length)]; if (!offer.includes(i)) offer.push(i); }
-  if (!icon) icon = offer[0]; if (!offer.includes(icon)) offer = [icon, ...offer.slice(0, 4)];
-  $("icons").innerHTML = offer.map(iconBtn).join("") + `<button type="button" class="all" data-do="icons">More</button>`;
+  const ok = free(); if (!ok.includes(icon)) { icon = ok[Math.floor(Math.random() * ok.length)]; chose = false; }
+  $("icons").innerHTML = `<span class="ic"><img src="icons/${icon}.svg" alt=""></span><span>Your picture: ${label(icon)}</span><button type="button" class="link" data-do="icons">Change</button>`;
 }
 const label = (i) => SQ.ICONS.flatMap(([, l]) => l).find((x) => x[0] === i)[1];
 const iconBtn = (i) => `<button type="button" data-icon="${i}" aria-label="${label(i)}" aria-pressed="${icon === i}"><img src="icons/${i}.svg" alt=""></button>`;
@@ -222,7 +223,7 @@ async function loadNames() {
 }
 function form() {
   const open = !s.locked && SQ.sold(s) < 100, was = $("pick").value, before = choice(), list = (names || []).filter((p) => open || p.player);
-  const val = (p) => (p.player ? "g" + p.player : "p" + p.person), opts = `<option value="">${names ? "Choose your name" : "Loading names"}</option>${list.map((p) => `<option value="${val(p)}">${esc(p.name)}${p.player && open ? " (playing)" : ""}</option>`).join("")}${open ? `<option value="new">I'm not on the list</option>` : ""}`;
+  const val = (p) => (p.player ? "g" + p.player : "p" + p.person), opts = `<option value="">${names ? "Choose your name" : "Loading names"}</option>${list.map((p) => `<option value="${val(p)}">${esc(p.name)}${p.player && open ? " (playing)" : ""}</option>`).join("")}${open ? `<option value="new">My name is not here</option>` : ""}`;
   // Redraw only when something changed, so an open menu isn't closed by a refresh.
   if ($("pick").dataset.h !== opts || !$("pick").innerHTML) {
     $("pick").innerHTML = opts; $("pick").dataset.h = opts;
@@ -230,16 +231,25 @@ function form() {
     $("pick").value = again ? val(again) : was === "new" && open ? "new" : "";
   }
   const p = choice(), back = !!p?.player;
-  $("typed").hidden = $("pick").value !== "new"; $("fresh").hidden = !open || back; $("go").hidden = (!open && !back) || (back && p.admin);
-  $("ask").hidden = !back; if (back) $("ask").innerHTML = p.admin ? `<p>${esc(p.name)} can run this game, so signing in takes one more step. On the phone or computer you joined with, open this game, scroll to the bottom of your squares and tap "Use another phone". Then scan the code it shows.</p>` : `<p>You're already in this game. Your squares are waiting.</p>`;
+  $("s1").textContent = open ? "1. Choose your name" : "Choose your name"; $("typed").hidden = $("pick").value !== "new"; $("fresh").hidden = !open || back; $("go").hidden = (!open && !back) || (back && p.admin);
+  $("ask").hidden = !back; if (back) $("ask").innerHTML = p.admin ? `<p>${esc(p.name)} can run this game, so signing in takes one more step. On the phone or computer you joined with, open this game, scroll to the bottom of your squares and tap "Use another phone". Then scan the code it shows.</p>` : `<p>You're already in this game. Tap the yellow button to see your squares.</p>`;
   if (back) $("go").textContent = "Go to my squares"; else total();
 }
+$("typed").oninput = () => { $("jerr").textContent = ""; };
 $("pick").onchange = () => { $("jerr").textContent = ""; form(); if (!$("typed").hidden) $("first").focus(); };
 const fold = (id, title, body) => `<details data-fold="${id}" ${folds.has(id) ? "open" : ""}><summary>${title}</summary><div>${body}</div></details>`, folds = new Set(["board"]);
 $("rest").addEventListener("toggle", (e) => { const f = e.target.dataset.fold; if (f) e.target.open ? folds.add(f) : folds.delete(f); }, true);
 function payCard(me) {
-  const o = s.me.cost - s.me.paid; if (o <= 0 || me.admin) return "";
-  return `<div class="pay"><div class="owe"><span>You owe</span><b>${money(o)}</b></div><div class="two"><a class="btn venmo" href="${esc(PAY.venmo(o, me.name))}" target="_blank" rel="noopener">Venmo</a><a class="btn paypal" href="${esc(PAY.paypal(o))}" target="_blank" rel="noopener">PayPal</a></div><p>Or pay cash. This goes away once the host marks you paid.</p></div>`;
+  const { cost, paid, said } = s.me, o = cost - Math.max(paid, said || 0); if (cost <= paid || me.admin) return "";
+  if (o <= 0) return `<div class="note"><p style="margin:0">Thank you! The host will check your ${money(cost - paid)} payment.</p><button class="link" data-do="unsaid">I haven't paid yet</button></div>`;
+  return `<div class="pay"><div class="owe"><span>You owe</span><b>${money(o)}</b></div><a class="btn venmo" href="${esc(PAY.venmo(o, me.name))}" target="_blank" rel="noopener">Pay with Venmo</a><a class="btn paypal" href="${esc(PAY.paypal(o))}" target="_blank" rel="noopener">Pay with PayPal</a><p>Or give cash to the host. After you pay, tap this:</p><button class="btn alt" data-do="said">I already paid</button></div>`;
+}
+// Each square as the two teams and the number each one needs, with one worked example.
+function howToWin(me, mine) {
+  const l = s.live, tc = SQ.teamColors(l), sq = mine.map((i) => [s.cols[i % 10], s.rows[Math.floor(i / 10)], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), [a, b] = sq.find(([x, y]) => x !== y) || sq[0];
+  const line = (t, d, bg, fg) => `<span style="background:${bg};color:${fg}">${esc(t.name)}<b>${d}</b></span>`;
+  return `<div class="win"><h2>${l.state === "post" ? "Your numbers" : "How you win"}</h2>${l.state === "post" ? "" : `<p>When a quarter ends, look at the last number in each team's score. If both match one of your squares, you win.</p><p><b>Example:</b> you have ${esc(l.away.name)} ${a} and ${esc(l.home.name)} ${b}. A score of ${esc(l.away.name)} 1${a}, ${esc(l.home.name)} 2${b} wins.</p>`}</div>
+    <div class="mine10">${sq.map(([x, y, i]) => `<div${i === s.square ? ' class="hot"' : ""}>${line(l.away, x, tc.away, tc.awayInk)}${line(l.home, y, tc.home, tc.homeInk)}${i === s.square ? "<em>Winning now</em>" : ""}</div>`).join("")}</div>`;
 }
 function draw() {
   const by = SQ.byId(s), me = s.me && by[s.me.id], l = s.live, tc = SQ.teamColors(l), left = 100 - SQ.sold(s), live = l.state !== "pre", joining = !me && !s.locked && left > 0, run = s.admin && tab === "run";
@@ -251,9 +261,9 @@ function draw() {
     : `<div class="sb">${team(l.away, tc.away, tc.awayInk)}${team(l.home, tc.home, tc.homeInk)}<div class="clock">${esc(SQ.status(s))}</div></div>${SQ.stale(s, at) ? `<p class="err">New scores are delayed. Still trying.</p>` : ""}${s.locked && live ? nowCard(by, me) : ""}`;
   $("join").hidden = !!me || run || !s.players.length && !joining;
   if (joining) {
-    $("terms").textContent = `${money(s.price)} a square. You get random squares, and winners are paid every quarter.${left < 25 ? ` Only ${left} left!` : ""}`;
+    $("terms").textContent = `Each square costs ${money(s.price)}. We pick your squares for you. There's a prize after every quarter.${left < 25 ? ` Only ${left} left!` : ""}`;
     icons(); if (!$("nums").innerHTML) { $("nums").innerHTML = nums(n); numbers($("nums"), (k) => { n = k; total(); }); }
-  } else $("terms").textContent = "Already playing? Choose your name to see your squares.";
+  } else $("terms").textContent = "Already playing? Choose your name below to see your squares.";
   if (!$("join").hidden) { form(); loadNames(); }
   if (run) { $("rest").innerHTML = adminPanel(left); return; }
   // While someone is signing up, the form is the only thing on the screen.
@@ -261,32 +271,32 @@ function draw() {
   let h = "";
   if (me) {
     const mine = s.cells.map((p, i) => (p === me.id ? i : -1)).filter((i) => i >= 0), near = chances(me);
-    h += `<div class="you">${face(me)}<div><h2>${esc(me.name)}, you have ${words(me.n, "square")}</h2>${s.locked ? "" : `<p>You're all set. You'll get your numbers when the board locks.</p>`}</div></div>`;
-    if (s.locked) h += `${near.length ? `<p style="margin:10px 0 0">You'd take the lead with: ${esc(near.join(", or "))}.</p>` : ""}<div class="chips" style="margin-top:12px">${mine.map((i) => [s.cols[i % 10], s.rows[Math.floor(i / 10)], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([a, b, i]) => `<span${i === s.square ? ' class="hot"' : ""}>${esc(l.away.abbr)} ${a}, ${esc(l.home.abbr)} ${b}</span>`).join("")}</div>`;
+    h += `<div class="you">${face(me)}<div><h2>${esc(me.name)}, you have ${words(me.n, "square")}</h2>${s.locked ? "" : `<p>You're all set. Your numbers will show up here when the host draws them.</p>`}</div></div>`;
+    if (s.locked && near.length) h += `<p style="margin:14px 0 0">You'll be winning if the ${esc(near.join(", or the "))}.</p>`;
+    if (s.locked && mine.length) h += howToWin(me, mine);
     h += payCard(me);
     if (!s.locked) h += `<div class="row pair" style="margin-top:14px"><button class="btn alt" data-do="invite">Invite Other Players</button>${left ? `<button class="btn alt" data-do="more">Get More Squares</button>` : ""}</div>`;
-  } else h += `<div class="note"><p>${s.locked ? "The board is locked, so you can't join this one." : "Every square is taken."} You can still follow along here.</p></div>`;
-  if (s.locked) h += `<h2>Winners</h2><ul>${s.results.map((r, i) => { const p = by[r.to]; return `<li>${r.done && p ? face(p, 1) : ""}<span><b>${r.done && p ? esc(p.name) : SQ.QN[i]}</b><small>${r.done ? `${p ? SQ.QN[i] + ", " : ""}${esc(l.away.abbr)} ${r.score[0]}, ${esc(l.home.abbr)} ${r.score[1]}${p ? (r.owner ? "" : " (final square was unsold)") : r.q < 4 ? ". Unsold, so it rolls over" : ". Unsold, so the host decides"}` : r.extra ? `Includes ${money(r.extra)} rolled over` : "Not yet"}</small></span><span class="r">${money(r.cents)}</span></li>`; }).join("")}</ul>`;
+  } else h += `<div class="note"><p>${s.locked ? "It's too late to join this game" : "Every square is taken"}, but you can still watch it here.</p></div>`;
+  if (s.locked) h += `<h2>Winners</h2><ul>${s.results.map((r, i) => { const p = by[r.to]; return `<li>${r.done && p ? face(p, 1) : ""}<span><b>${r.done && p ? esc(p.name) : SQ.QN[i]}</b><small>${r.done ? `${p ? SQ.QN[i] + ", " : ""}${esc(l.away.name)} ${r.score[0]}, ${esc(l.home.name)} ${r.score[1]}${p ? (r.owner ? "" : " (final square was unsold)") : r.q < 4 ? ". Unsold, so it rolls over" : ". Unsold, so the host decides"}` : r.extra ? `Includes ${money(r.extra)} rolled over` : "Not yet"}</small></span><span class="r">${money(r.cents)}</span></li>`; }).join("")}</ul>`;
   const sq = s.square ?? -1, H = (d, on) => `<div class="h${on ? " on" : ""}">${d}</div>`;
   h += fold("board", "See the board", `<div class="axis" style="background:${tc.away};color:${tc.awayInk}">${esc(l.away.name)} across</div><div class="board"><i></i>${[...Array(10).keys()].map((c) => H(s.cols ? s.cols[c] : "?", sq >= 0 && sq % 10 === c)).join("")}${[...Array(10).keys()].map((r) => H(s.rows ? s.rows[r] : "?", sq >= 0 && Math.floor(sq / 10) === r) + [...Array(10).keys()].map((c) => { const i = r * 10 + c, p = by[s.cells[i]]; return `<button class="sq${i === sq ? " win" : ""}${me && p === me ? " mine" : ""}" data-sq="${i}" aria-label="${p ? esc(p.name) : "Open square"}" style="${p ? `background:${color(p.color)}` : ""}">${p ? `<img src="icons/${esc(p.icon)}.svg" alt="">` : ""}</button>`; }).join("")).join("")}</div><div class="axis side" style="background:${tc.home};color:${tc.homeInk}">${esc(l.home.name)} down the side</div><p class="key" id="key" role="status">${about(picked, by)}</p>`);
   h += fold("players", `Players (${s.players.length})`, `<ul>${s.players.map((p) => `<li>${face(p, 1)}<span><b>${esc(p.name)}</b>${p.admin ? '<span class="tag">Admin</span>' : ""}</span><span class="r">${p.n}</span></li>`).join("")}</ul>`);
-  h += fold("help", "How it works", `<p>When the board locks, every row and column gets a random number from 0 to 9.</p><p>At the end of each quarter, take the last digit of each team's score. Whoever has the square where they meet wins.</p><p>Payouts are ${s.results.map((r, i) => `${r.pct}% ${["after the 1st quarter", "at halftime", "after the 3rd quarter", "for the final score, including overtime"][i]}`).join(", ")}. If nobody owns the winning square, the money rolls to the next quarter.</p>`);
-  h += `<div style="margin-top:8px">${s.locked ? `<p style="margin:0"><button class="link" data-do="invite">Share this game</button></p>` : ""}${me ? `<p style="margin:0"><button class="link" data-do="mylink">Use another phone</button></p>` : ""}${s.admin || games().length > 1 ? `<p style="margin:0"><button class="link" data-do="home">Other games</button></p>` : ""}</div>`;
+  h += fold("help", "How it works", `<p>Before the game, the host draws a number from 0 to 9 for every row and column.</p><p>When a quarter ends, look at the last number in each team's score. Find those two numbers on the board. Whoever has the square where they meet wins.</p><p>Payouts are ${s.results.map((r, i) => `${r.pct}% ${["after the 1st quarter", "at halftime", "after the 3rd quarter", "for the final score, including overtime"][i]}`).join(", ")}. If nobody owns the winning square, the money rolls to the next quarter.</p>`);
+  h += `<div style="margin-top:8px">${s.locked ? `<p style="margin:0"><button class="link" data-do="invite">Share this game</button></p>` : ""}${me?.admin ? `<p style="margin:0"><button class="link" data-do="mylink">Use another phone</button></p>` : ""}${s.admin || games().length > 1 ? `<p style="margin:0"><button class="link" data-do="home">Other games</button></p>` : ""}</div>`;
   $("rest").innerHTML = h;
 }
-const about = (i, by = SQ.byId(s)) => { if (i < 0) return "Tap a square to see who has it."; const p = by[s.cells[i]]; return `${p ? esc(p.name) : "Open square"}${s.locked ? `: ${esc(s.live.away.abbr)} ${s.cols[i % 10]}, ${esc(s.live.home.abbr)} ${s.rows[Math.floor(i / 10)]}` : ""}`; };
+const about = (i, by = SQ.byId(s)) => { if (i < 0) return "Tap a square to see who has it."; const p = by[s.cells[i]]; return `${p ? esc(p.name) : "Open square"}${s.locked ? `: ${esc(s.live.away.name)} ${s.cols[i % 10]}, ${esc(s.live.home.name)} ${s.rows[Math.floor(i / 10)]}` : ""}`; };
 function adminPanel(left) {
   const due = s.players.reduce((a, p) => a + p.cost, 0), paid = s.players.reduce((a, p) => a + p.paid, 0);
-  const list = [...s.players].sort((a, b) => (b.cost - b.paid > 0) - (a.cost - a.paid > 0) || a.full.localeCompare(b.full));
+  const claims = s.players.filter(says).length, list = [...s.players].sort((a, b) => says(b) - says(a) || (b.cost - b.paid > 0) - (a.cost - a.paid > 0) || a.full.localeCompare(b.full));
   return `<div style="margin-top:14px">${s.locked ? (s.live.state === "pre" ? `<button class="btn alt" data-do="reopen">Reopen the board</button>` : "") : `<button class="btn" data-do="lock">Lock board and draw numbers</button><p class="dim" style="margin:8px 0 0">${left ? `${left} of 100 squares are still open.` : "The board is full."}</p>`}</div>
     <div class="row" style="margin-top:12px"><button class="ghost" data-do="invite">Invite</button><button class="ghost" data-do="tv">Show on TV</button><button class="ghost" data-do="score">${s.live.manual ? "Scores: by hand" : "Fix scores"}</button></div>
-    <div class="note"><div class="owe"><span>Collected</span><b>${money(paid)}</b></div><p class="dim" style="margin-top:4px">of ${money(due)}. Tap a name to change squares or resend their link.</p></div>
+    <div class="note"><div class="owe"><span>Collected</span><b>${money(paid)}</b></div><p class="dim" style="margin-top:4px">of ${money(due)}. Tap a name to change squares or resend their link.</p>${claims ? `<p>${claims === 1 ? "1 person says they" : `${claims} people say they`} paid. Check, then tap Paid.</p>` : ""}</div>
     <div style="margin-top:10px">${list.map((p) => `<div class="pl"><button class="item" data-player="${p.id}">${face(p, 1)}<span><b>${esc(p.full)}</b><small>${words(p.n, "square")}, ${owes(p)}${p.admin ? ", admin" : ""}</small></span></button>${p.cost > p.paid ? `<button class="btn" data-paid="${p.id}" aria-label="Mark ${esc(p.full)} paid">Paid</button>` : ""}</div>`).join("") || `<p class="dim">Nobody has joined yet.</p>`}</div>
-    <p style="margin:14px 0 0"><button class="link" data-do="home">Other games</button></p><p style="margin:0"><button class="link" data-do="delete">Delete this game</button></p>`;
+    <p style="margin:14px 0 0"><button class="link" data-do="home">Other games</button></p><p style="margin:0"><button class="link" data-do="names">Names on the list</button></p><p style="margin:0"><button class="link" data-do="delete">Delete this game</button></p>`;
 }
 function total() { $("go").textContent = n ? `Get ${words(n, "square")} for ${money(n * s.price)}` : "Choose how many squares"; }
 const pick = (i) => { icon = i; chose = true; icons(); };
-$("icons").onclick = (e) => { const b = e.target.closest("[data-icon]"); if (b) pick(b.dataset.icon); };
 const newKey = () => [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join("");
 $("join").onsubmit = async (e) => {
   e.preventDefault(); if (busy) return; const err = (m) => { $("jerr").textContent = m; }, first = $("first").value.trim(), last = $("last").value.trim(), p = choice(), typed = $("pick").value === "new"; err("");
@@ -298,7 +308,7 @@ $("join").onsubmit = async (e) => {
   // The same key is sent on every try, so a dropped connection can't sign someone up twice.
   if (!store("key." + code)) store("key." + code, newKey()); const key = store("key." + code) || newKey();
   for (let tries = 0; ; tries++) {
-    try { const r = typed ? await call("sq_join", { p_code: code, p_first: first, p_last: last, p_icon: icon, p_n: n, p_host: host(), p_key: key }) : await call("sq_pick", { p_code: code, p_person: p.person, p_icon: icon, p_n: n, p_key: key }); store("me." + code, r.token); s = null; await load(); scrollTo(0, 0); toast("You're in!"); break; }
+    try { const r = typed ? await call("sq_join", { p_code: code, p_first: first, p_last: last, p_icon: icon, p_n: n, p_host: host(), p_key: key }) : await call("sq_pick", { p_code: code, p_person: p.person, p_icon: icon, p_n: n, p_key: key }); store("me." + code, r.token); if (r.person) store("person", r.person); s = null; await load(); scrollTo(0, 0); toast("You're in the game!"); break; }
     catch (x) {
       s = null; const auto = !chose; await load(); if (!s) { err(x.message); break; }
       // Someone else grabbed the icon we suggested: quietly try the next one.
@@ -334,6 +344,8 @@ document.addEventListener("click", async (e) => {
       $("dbody").onclick = (x) => { const t = x.target.closest("[data-icon]"); if (t) { pick(t.dataset.icon); $("dlg").close(); } }; return;
     case "mylink": return send("Use another phone", "Scan this with the other phone's camera. It signs in as you, so don't let anyone else scan it or share the link.", tok(), true);
     case "tv": return open(`<h3>Show on TV</h3><p>In the TV's web browser, go to:</p><p style="font-size:23px;font-weight:800;overflow-wrap:anywhere">${esc((base + "tv").replace(/^https?:\/\//, ""))}</p><p>Then type this code. The TV remembers it.</p><p style="font:400 46px 'Alfa Slab One',serif;margin:0">${code}</p>`);
+    case "said": case "unsaid": return run(async () => { await call("sq_said", { p_code: code, p_tok: tok(), p_on: d.do === "said" }); await load(); });
+    case "names": return run(nameList);
     case "lock": { const left = 100 - SQ.sold(s); if (await sure("Lock the board?", `Numbers are drawn right away and nobody else can join or add squares.${left ? ` ${left} squares are unsold. If one wins, that money rolls to the next quarter.` : ""}`, "Lock and draw")) act("lock"); return; }
     case "reopen": if (await sure("Reopen the board?", "The current numbers are thrown out. New ones are drawn when you lock it again.", "Reopen")) act("reopen"); return;
     case "score": return scores();
@@ -357,14 +369,21 @@ function playerMenu(id) {
   open(`<h3>${esc(p.full)}</h3><p>${p.n} square${p.n === 1 ? "" : "s"}, ${money(p.cost)}. ${o > 0 ? `Owes ${money(o)}.` : o < 0 ? `Overpaid by ${money(-o)}.` : "Paid up."}</p>
     <button class="btn" data-m="paid">${paidUp && !o ? "Mark as not paid" : `Mark ${money(p.cost)} paid`}</button>
     ${s.locked ? "" : `<div class="row"><button class="btn alt" data-m="drop">Remove 1 square</button><button class="btn alt" data-m="add">Add 1 square</button></div>`}
+    ${says(p) ? `<button class="btn alt" data-m="unsaid">They haven't paid yet</button>` : ""}
     <button class="btn alt" data-m="link">Resend their sign-in link</button>
     ${s.locked ? "" : `<button class="btn alt" data-m="remove">Remove player</button>`}`);
   $("dbody").onclick = async (e) => {
     const m = e.target.closest("[data-m]")?.dataset.m; if (!m) return;
-    if (m === "paid") again("paid", { on: !(paidUp && !o) }); if (m === "add") again("add"); if (m === "drop") again("drop");
+    if (m === "paid") again("paid", { on: !(paidUp && !o) }); if (m === "unsaid") again("unsaid"); if (m === "add") again("add"); if (m === "drop") again("drop");
     if (m === "link") run(async () => { const r = await admin("link", { player: id }); send(`Link for ${esc(p.full)}`, "It signs them back in on any phone. Send it only to them.", r.token); });
     if (m === "remove") { $("dlg").close(); await new Promise((r) => setTimeout(r)); if (await sure(`Remove ${esc(p.full)}?`, "Their squares go back on the board for other people.", "Remove player")) act("remove", { player: id }, "Player removed"); }
   };
+}
+// Names people typed in. Bingo's own names are managed in Football Bingo.
+async function nameList() {
+  const l = await admin("names");
+  open(`<h3>Names on the list</h3><p>${l.length ? "These people typed their name, so it's saved for next time. Removing a name here doesn't take them out of a game." : "Nobody has added a name yet."} Everyone from Football Bingo is on the list too.</p><ul>${l.map((p) => `<li><b>${esc(p.name)}</b><button class="btn alt" style="width:auto;margin:0 0 0 auto" data-forget="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`).join("")}</ul>`);
+  $("dbody").onclick = (e) => { const b = e.target.closest("[data-forget]"); if (b) run(async () => { await admin("forget", { person: b.dataset.forget }); await nameList(); }); };
 }
 function scores() {
   const l = s.live, v = (x, i) => (Array.isArray(x) ? x[i] : ""), rows = [["Score now", l.state === "in" ? [l.away.score, l.home.score] : null], ...["End of Q1", "Halftime", "End of Q3", "Final"].map((n, i) => [n, l.q?.[i]])];

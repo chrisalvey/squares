@@ -75,7 +75,7 @@ assert.deepEqual(s.results.map((r) => r.to), [null, s.players[0].id, null, s.pla
 await bad(db.query("set role anon; select * from squares.players"), /permission denied/); await db.query("reset role").catch(() => {});
 await bad(rpc("sq_state", { p_code: "ZZZZZ" }), /No game/); await admin("delete"); await bad(state(), /No game/); ok("tables are closed to the public; deleting works");
 
-await espn("scoreboard/999", ev()); code = await make(); const list = async () => rpc("sq_names", { p_code: code }), called = async (x) => (await list()).find((p) => p.name === x);
+await espn("scoreboard/999", ev()); code = await make(); await db.query("delete from squares.people"); const list = async () => rpc("sq_names", { p_code: code }), called = async (x) => (await list()).find((p) => p.name === x);
 await join("Chris", "Host", "crown", 2); await join("New", "Person", "duck", 1); let l = await list();
 assert.deepEqual(l.map((p) => p.name), ["Chris H", "Jamie F", "New P", "Pat H", "Robin St", "Robin Sw", "Taylor R"]); assert.ok(!JSON.stringify(l).includes("Stone"));
 const jamie = await called("Jamie F"), pick = (person, icon, o = {}) => rpc("sq_pick", { p_code: code, p_person: person, p_icon: icon, p_n: 3, ...o }); assert.equal(jamie.player, null);
@@ -83,4 +83,17 @@ const jt = (await pick(jamie.person, "fox")).token; s = await state({ p_tok: jt 
 assert.equal((await rpc("sq_back", { p_code: code, p_player: (await called("Jamie F")).player })).token, jt); await rpc("sq_back", { p_code: code, p_player: (await called("New P")).player });
 await bad(rpc("sq_back", { p_code: code, p_player: (await called("Chris H")).player }), /Use another phone/); await admin("lock"); await bad(pick((await called("Taylor R")).person, "owl"), /locked/);
 assert.equal((await rpc("sq_back", { p_code: code, p_player: (await called("Jamie F")).player })).token, jt); await db.query("drop table public.people"); assert.equal((await list()).length, 3); ok("names from the Bingo list; players get back in by name, admins don't");
+
+// "I already paid" is only a claim until an admin confirms it. (Bingo's table is gone by now, so this also covers running without it.)
+code = await make(); const lee = await join("Morgan", "Lee", "owl", 3), said = (on, t = lee) => rpc("sq_said", { p_code: code, p_tok: t, p_on: on }), myself = async () => (await state({ p_tok: lee })).me;
+await bad(said(true, "x"), /Join/); await said(true); assert.equal((await myself()).said, 1500); assert.equal((await myself()).paid, 0); assert.ok(!("said" in (await state()).players[0])); assert.equal((await state({ p_host: host })).players[0].said, 1500);
+await rpc("sq_add", { p_code: code, p_tok: lee, p_n: 1 }); s = await myself(); assert.equal(s.cost - s.said, 500); await said(false); assert.equal((await myself()).said, 0); await said(true); const leeId = (await myself()).id;
+await bad(rpc("sq_admin", { p_code: code, p_tok: lee, p_host: null, p_do: "names", p_args: {} }), /Only admins/); await admin("unsaid", { player: leeId }); assert.equal((await myself()).said, 0);
+await said(true); await admin("paid", { player: leeId, on: true }); assert.equal((await myself()).paid, 2000); await admin("paid", { player: leeId, on: false }); s = await myself(); assert.deepEqual([s.paid, s.said], [0, 0]); ok("saying you paid, and the host confirming it");
+
+const saved = async () => (await admin("names")).map((p) => p.name); assert.ok((await saved()).includes("Morgan Lee")); code = await make(); const again2 = await called("Morgan L"); assert.equal(again2.player, null);
+const r2 = await rpc("sq_pick", { p_code: code, p_person: again2.person, p_icon: "owl", p_n: 1 }); assert.equal(r2.person, again2.person); assert.equal((await saved()).filter((x) => x === "Morgan Lee").length, 1);
+await admin("remove", { player: (await called("Morgan L")).player }); assert.ok((await saved()).includes("Morgan Lee")); // still in the other game
+await join("Tpyo", "Name", "fox", 1); assert.ok((await saved()).includes("Tpyo Name")); await admin("remove", { player: (await called("Tpyo N")).player }); assert.ok(!(await saved()).includes("Tpyo Name"));
+await admin("forget", { person: again2.person }); assert.ok(!(await saved()).includes("Morgan Lee")); ok("typed names are saved for next time, and can be removed");
 await db.end(); console.log("all passed");
