@@ -84,6 +84,7 @@ dialog input,dialog select{border:2px solid #cfcbe0}dialog .btn{margin-top:10px}
     <div id="top"></div>
     <form id="join" hidden>
       <p class="dim" id="terms" style="margin:14px 0"></p>
+      <details id="already" style="margin:0 0 14px"><summary>Already playing?</summary><div id="alreadyhelp" style="padding-bottom:14px"></div></details>
       <div class="two"><input id="first" maxlength="20" autocomplete="given-name" autocapitalize="words" placeholder="First name" aria-label="First name"><input id="last" maxlength="30" autocomplete="family-name" autocapitalize="words" placeholder="Last name" aria-label="Last name"></div>
       <div class="lab">Pick your icon</div><div class="icons" id="icons"></div>
       <div class="lab">How many squares?</div><div class="nums" id="nums"></div>
@@ -150,7 +151,7 @@ function start() {
   code = m[1].toUpperCase(); s = null; icon = ""; chose = false; offer = []; n = 1; picked = -1; tab = "";
   // A personal link signs this phone in, then drops the secret part so it isn't shared by accident.
   if (t) { store("me." + code, t[1]); history.replaceState(null, "", base + "?g=" + code); }
-  $("home").hidden = true; $("play").hidden = false; $("gname").textContent = "Loading"; $("top").innerHTML = $("rest").innerHTML = ""; $("join").hidden = $("tabs").hidden = true; $("jerr").textContent = ""; $("first").value = store("first"); $("last").value = store("last"); load();
+  $("home").hidden = true; $("play").hidden = false; $("gname").textContent = "Loading"; $("top").innerHTML = $("rest").innerHTML = ""; $("join").hidden = $("tabs").hidden = true; $("jerr").textContent = ""; $("already").open = false; $("first").value = store("first"); $("last").value = store("last"); load();
 }
 window.onpopstate = start;
 async function load() {
@@ -210,6 +211,9 @@ function icons() {
 }
 const label = (i) => SQ.ICONS.flatMap(([, l]) => l).find((x) => x[0] === i)[1];
 const iconBtn = (i) => `<button type="button" data-icon="${i}" aria-label="${label(i)}" aria-pressed="${icon === i}"><img src="icons/${i}.svg" alt=""></button>`;
+// The game code alone can't tell who you are, so say how to sign in again.
+const AGAIN = `<p>Don't sign up again. On the phone or computer you joined with, open this game, scroll to the bottom of your squares and tap "Use another phone". Then scan the code it shows.</p><p style="margin:0">Can't get to it? Ask the host to resend your sign-in link.</p>`;
+$("alreadyhelp").innerHTML = AGAIN;
 const fold = (id, title, body) => `<details data-fold="${id}" ${folds.has(id) ? "open" : ""}><summary>${title}</summary><div>${body}</div></details>`, folds = new Set();
 $("rest").addEventListener("toggle", (e) => { const f = e.target.dataset.fold; if (f) e.target.open ? folds.add(f) : folds.delete(f); }, true);
 function payCard(me) {
@@ -239,7 +243,7 @@ function draw() {
     if (s.locked) h += `${near.length ? `<p style="margin:10px 0 0">You'd take the lead with: ${esc(near.join(", or "))}.</p>` : ""}<div class="chips" style="margin-top:12px">${mine.map((i) => [s.cols[i % 10], s.rows[Math.floor(i / 10)], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([a, b, i]) => `<span${i === s.square ? ' class="hot"' : ""}>${esc(l.away.abbr)} ${a}, ${esc(l.home.abbr)} ${b}</span>`).join("")}</div>`;
     h += payCard(me);
     if (!s.locked) h += `<div class="row" style="margin-top:14px"><button class="btn alt" data-do="invite">Invite</button>${left ? `<button class="btn alt" data-do="more">Get more</button>` : ""}</div>`;
-  } else h += `<div class="note"><p>${s.locked ? "The board is locked, so you can't join this one." : "Every square is taken."} You can still follow along here.</p></div>`;
+  } else h += `<div class="note"><p>${s.locked ? "The board is locked, so you can't join this one." : "Every square is taken."} You can still follow along here.</p></div>${fold("again", "Already playing?", AGAIN)}`;
   if (s.locked) h += `<h2>Winners</h2><ul>${s.results.map((r, i) => { const p = by[r.to]; return `<li>${r.done && p ? face(p, 1) : ""}<span><b>${r.done && p ? esc(p.name) : SQ.QN[i]}</b><small>${r.done ? `${p ? SQ.QN[i] + ", " : ""}${esc(l.away.abbr)} ${r.score[0]}, ${esc(l.home.abbr)} ${r.score[1]}${p ? (r.owner ? "" : " (final square was unsold)") : r.q < 4 ? ". Unsold, so it rolls over" : ". Unsold, so the host decides"}` : r.extra ? `Includes ${money(r.extra)} rolled over` : "Not yet"}</small></span><span class="r">${money(r.cents)}</span></li>`; }).join("")}</ul>`;
   const sq = s.square ?? -1, H = (d, on) => `<div class="h${on ? " on" : ""}">${d}</div>`;
   h += fold("board", "See the board", `<div class="axis" style="background:${tc.away};color:${tc.awayInk}">${esc(l.away.name)} across</div><div class="board"><i></i>${[...Array(10).keys()].map((c) => H(s.cols ? s.cols[c] : "?", sq >= 0 && sq % 10 === c)).join("")}${[...Array(10).keys()].map((r) => H(s.rows ? s.rows[r] : "?", sq >= 0 && Math.floor(sq / 10) === r) + [...Array(10).keys()].map((c) => { const i = r * 10 + c, p = by[s.cells[i]]; return `<button class="sq${i === sq ? " win" : ""}${me && p === me ? " mine" : ""}" data-sq="${i}" aria-label="${p ? esc(p.name) : "Open square"}" style="${p ? `background:${color(p.color)}` : ""}">${p ? `<img src="icons/${esc(p.icon)}.svg" alt="">` : ""}</button>`; }).join("")).join("")}</div><div class="axis side" style="background:${tc.home};color:${tc.homeInk}">${esc(l.home.name)} down the side</div><p class="key" id="key" role="status">${about(picked, by)}</p>`);
@@ -304,7 +308,7 @@ document.addEventListener("click", async (e) => {
     case "invite": return invite();
     case "icons": open(SQ.ICONS.map(([g, l]) => { const ok = free(), a = l.filter(([i]) => ok.includes(i)); return a.length ? `<h3 style="margin-top:14px">${g}</h3><div class="icons">${a.map(([i]) => iconBtn(i)).join("")}</div>` : ""; }).join(""));
       $("dbody").onclick = (x) => { const t = x.target.closest("[data-icon]"); if (t) { pick(t.dataset.icon); $("dlg").close(); } }; return;
-    case "mylink": return send("Use another phone", "Open this link on the other phone. It signs in as you, so don't share it.", tok());
+    case "mylink": return send("Use another phone", "Scan this with the other phone's camera. It signs in as you, so don't let anyone else scan it or share the link.", tok(), true);
     case "tv": return open(`<h3>Show on TV</h3><p>In the TV's web browser, go to:</p><p style="font-size:23px;font-weight:800;overflow-wrap:anywhere">${esc((base + "tv").replace(/^https?:\/\//, ""))}</p><p>Then type this code. The TV remembers it.</p><p style="font:400 46px 'Alfa Slab One',serif;margin:0">${code}</p>`);
     case "lock": { const left = 100 - SQ.sold(s); if (await sure("Lock the board?", `Numbers are drawn right away and nobody else can join or add squares.${left ? ` ${left} squares are unsold. If one wins, that money rolls to the next quarter.` : ""}`, "Lock and draw")) act("lock"); return; }
     case "reopen": if (await sure("Reopen the board?", "The current numbers are thrown out. New ones are drawn when you lock it again.", "Reopen")) act("reopen"); return;
@@ -312,10 +316,10 @@ document.addEventListener("click", async (e) => {
     case "delete": if (await sure("Delete this game?", "The board, players and payment records are gone for good.", "Delete game")) run(async () => { await admin("delete"); store("games", JSON.stringify(games().filter((g) => g.code !== code))); history.replaceState(null, "", base); home(); }); return;
   }
 });
-// A personal sign-in link, ready to text or copy.
-function send(title, text, token) {
+// A personal sign-in link, ready to scan, text or copy.
+function send(title, text, token, scan) {
   const u = `${base}?g=${code}#me=${token}`;
-  open(`<h3>${title}</h3><p>${text}</p><a class="btn" href="sms:?&body=${encodeURIComponent("Your squares: " + u)}">Text the link</a><button class="btn alt" id="cp">Copy link</button>`); $("cp").onclick = () => copy(u, "Link copied");
+  open(`<h3>${title}</h3><p>${text}</p>${scan ? `<div class="qr" id="signqr">${SQ.qr(u)}</div>` : ""}<a class="btn${scan ? " alt" : ""}" href="sms:?&body=${encodeURIComponent("Your squares: " + u)}">Text the link</a><button class="btn alt" id="cp">Copy link</button>`); $("cp").onclick = () => copy(u, "Link copied");
 }
 function more() {
   let k = 1; const left = 100 - SQ.sold(s), say = () => { $("mgo").textContent = k ? `Get ${k} more for ${money(k * s.price)}` : "Choose how many squares"; };
