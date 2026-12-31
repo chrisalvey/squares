@@ -49,6 +49,19 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#17142e;font-family:
 .p.done{background:#e9e7f3;box-shadow:none}.p.now{background:#ffd23f;box-shadow:none}
 .p .disc{left:1.2rem;top:1rem;width:7.8rem;height:7.8rem;border-width:.3rem}
 .p .s{position:absolute;top:.6rem;font-size:3.2rem;line-height:3.2rem}.p .b{position:absolute;top:3rem;line-height:6rem;font-weight:800;overflow:hidden;text-overflow:ellipsis}.p .m{position:absolute;right:2rem;top:0;line-height:9.8rem}
+/* The second screen: who takes over if either team scores. It takes turns with the board during the game. */
+#next{left:0;top:0;width:100%;height:100%;z-index:10;background:#17142e;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+#next.on{opacity:1;visibility:visible}#next .abs{left:0;width:100%}
+#next .side{width:58rem;height:100%}#next .mid{left:58rem;width:76rem;height:100%;background:#17142e}
+#next .side .n{top:2.4rem;line-height:9rem;font-weight:800}#next .side .logo{width:7rem;height:7rem;vertical-align:middle;margin:-1rem 1.4rem 0 0}
+#next .side .pts{top:11rem;font-size:26rem;line-height:28rem}#next .side .if{top:42.4rem;font-size:5.2rem;line-height:6rem}
+#next .card{left:3.2rem;width:51.6rem;height:26.2rem;border-radius:1.6rem;background:#fff;color:#17142e;text-align:left}
+#next .card .how{left:2.6rem;top:1.6rem;font-size:4.8rem;line-height:6rem}#next .card .then{left:0;width:49rem;top:1.6rem;font-size:4.8rem;line-height:6rem;font-weight:800;text-align:right}
+#next .card .disc{left:2.6rem;top:9.4rem;width:14.2rem;height:14.2rem}#next .card .who{left:19rem;width:30.5rem;top:8.6rem;line-height:15rem;font-weight:800;overflow:hidden;text-overflow:ellipsis}
+#next .time{top:0;line-height:11rem;font-weight:800}
+#next .lead{top:11.2rem;height:70.8rem;background:#ffd23f;color:#17142e}#next .lead .disc{left:24.5rem;top:10.6rem;width:27rem;height:27rem;border-width:.8rem}
+#next .lead .top{top:1.4rem;font-size:7rem;line-height:8.4rem}#next .lead .who{left:2rem;width:72rem;top:37.6rem;line-height:20rem;font-weight:800;overflow:hidden;text-overflow:ellipsis}#next .lead .amt{top:57.4rem;line-height:11rem}
+#next .p{width:35.4rem;color:#17142e;text-align:left}#next .p .disc{left:1rem;top:1.4rem;width:7rem;height:7rem}
 #ruler{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:10rem;font-weight:800}#ruler.slab{font-weight:400}
 #over{left:0;top:0;width:100%;height:100%;z-index:20;display:none;text-align:center;color:#17142e;overflow:hidden}
 #over.on{display:block;animation:open .6s ease-out}@keyframes open{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -70,7 +83,7 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#17142e;font-family:
 <div id="stage">
   <div id="ta" class="abs tm"></div><div id="th" class="abs tm"></div><div id="clock" class="abs"></div><div id="msg" class="abs"></div>
   <div id="corner" class="abs"><div></div><div></div></div><div id="cols" class="abs"></div><div id="rows" class="abs"></div><div id="cells" class="abs"></div>
-  <div id="join" class="abs"></div><div id="pays"></div><span id="ruler"></span>
+  <div id="join" class="abs"></div><div id="pays"></div><div id="next" class="abs"></div><span id="ruler"></span>
   <div id="slow" class="abs">Can't get new scores right now. Still trying.</div>
   <div id="over" class="abs"></div>
   <form id="ask" class="abs"><h1 class="slab">Put squares on this TV</h1><p>Type the 4-letter game code. It's on the host's phone.</p><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Game code"><button>Show board</button><p id="err"></p></form>
@@ -112,7 +125,7 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#17142e;font-family:
     var left = p !== undefined ? o.icon : o.pad, ms = money ? size(money, o.cash, o.money, 2, true) : 0, room = o.width - left - 2 - (money ? span(money, true) * ms + o.pad : 0);
     return (p !== undefined ? disc(p) : "") + '<div class="s" style="left:' + left + "rem;font-size:" + size(small, room, o.small, 2) + 'rem">' + esc(small) + '</div><div class="b" style="left:' + left + "rem;width:" + room + "rem;font-size:" + size(big, room, o.big, o.min) + 'rem">' + esc(big) + "</div>" + (money ? '<div class="m slab" style="font-size:' + ms + 'rem">' + money + "</div>" : "");
   }
-  var BANNER = { width: 78.2, icon: 15.6, pad: 2.8, cash: 28, money: 8.8, small: 4, big: 8.6, min: 4.4 }, BOX = { width: 45.3, icon: 10.2, pad: 2.2, cash: 15, money: 5.2, small: 3.2, big: 5, min: 3 };
+  var BANNER = { width: 78.2, icon: 15.6, pad: 2.8, cash: 28, money: 8.8, small: 4, big: 8.6, min: 4.4 }, BOX = { width: 45.3, icon: 10.2, pad: 2.2, cash: 15, money: 5.2, small: 3.2, big: 5, min: 3 }, SMALL = { width: 35.4, icon: 9, pad: 1.8, cash: 11, money: 4.2, small: 2.8, big: 4.4, min: 2.6 };
   function img(name) { return '<img src="../icons/' + esc(name) + '.svg" alt="">'; }
   function joinUrl() { return location.href.replace(/tv\/.*$/, "") + "?g=" + s.code; }
 
@@ -164,14 +177,14 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#17142e;font-family:
     }
     return line(BANNER, "The numbers are set", "Find your squares");
   }
-  function pay(r, by) {
+  function pay(r, by, o, left, top) {
     var k = r.q - 1, p = by[r.to], cash = SQ.money(r.cents), full = SQ.QN[k], c = "p", h;
     if (r.done) {
       c += " done"; h = ["1st", "Half", "3rd", "Final"][k] + ", " + r.score[0] + "–" + r.score[1];
-      h = !s.locked ? line(BOX, h, full, cash) : p ? line(BOX, h, p.name, cash, p) : line(BOX, h, r.q < 4 ? "Rolls over" : "Unsold", cash, null);
-    } else if (r.now && s.locked) { c += " now"; h = line(BOX, s.live.resting ? "Up next" : "Playing now", full, cash); }
-    else h = line(BOX, "Still to come", full, cash);
-    return '<div class="' + c + '" style="left:' + (3.6 + k * 46.5) + 'rem">' + h + "</div>";
+      h = !s.locked ? line(o, h, full, cash) : p ? line(o, h, p.name, cash, p) : line(o, h, r.q < 4 ? "Rolls over" : "Unsold", cash, null);
+    } else if (r.now && s.locked) { c += " now"; h = line(o, s.live.resting ? "Up next" : "Playing now", full, cash); }
+    else h = line(o, "Still to come", full, cash);
+    return '<div class="' + c + '" style="left:' + left + "rem;top:" + top + 'rem">' + h + "</div>";
   }
   function put(el, h) { if (el.getAttribute("data-h") !== h) { el.innerHTML = h; el.setAttribute("data-h", h); } }
   function draw(old) {
@@ -194,9 +207,32 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#17142e;font-family:
       url = joinUrl().replace(/^https?:\/\//, "");
       put($("join"), '<h2 class="slab">Get your squares</h2><div class="qr">' + SQ.qr(joinUrl()) + "</div><p>Scan with your phone, or go to</p><p class=\"url\" style=\"font-size:" + size(url, 53, 4.4, 2) + 'rem">' + esc(url) + "</p>");
     }
-    h = ""; for (i = 0; i < 4; i++) h += pay(s.results[i], by);
+    h = ""; for (i = 0; i < 4; i++) h += pay(s.results[i], by, BOX, 3.6 + i * 46.5, 95.2);
     put($("pays"), h);
+    if (nextWorks()) put($("next"), nextScreen(by, tc, now)); else turn(false);
   }
+
+  // Typed-in or stuck scores can be old, so guessing the next score from them would mislead.
+  function nextWorks() { return !!s && s.locked && !spin && s.live.state === "in" && !s.live.manual && s.square !== null && s.square !== undefined && !!SQ.current(s) && !SQ.stale(s, at || s); }
+  function nextScreen(by, tc, now) {
+    var l = s.live, a = +l.away.score, h = +l.home.score, p = by[s.cells[s.square]], name = p ? p.name : "Nobody", cash = SQ.money(now.cents), t = SQ.status(s).replace(/^([\d:.]+) - (.+)$/, "$2, $1"), out = "", i;
+    function card(top, how, x, y) {
+      var o = by[s.cells[s.rows.indexOf(y % 10) * 10 + s.cols.indexOf(x % 10)]], n = o ? o.name : "Unsold";
+      return '<div class="abs card" style="top:' + top + 'rem"><div class="abs how">' + how + '</div><div class="abs then">' + x + "–" + y + "</div>" + disc(o) + '<div class="abs who" style="font-size:' + size(n, 30, 10.6, 4) + 'rem">' + esc(n) + "</div></div>";
+    }
+    function side(left, team, bg, ink, da, dh) {
+      return '<div class="abs side" style="left:' + left + "rem;background:" + bg + ";color:" + ink + '"><div class="abs n" style="font-size:' + size(team.name, 42, 7.6, 3) + 'rem">' + SQ.logo(team) + esc(team.name) + '</div><div class="abs pts slab">' + team.score + '</div><div class="abs if">If they score next</div>' +
+        card(50.6, "Field goal", a + 3 * da, h + 3 * dh) + card(78.6, "Touchdown + kick", a + 7 * da, h + 7 * dh) + "</div>";
+    }
+    for (i = 0; i < 4; i++) out += pay(s.results[i], by, SMALL, 2 + i % 2 * 36.6, 84 + Math.floor(i / 2) * 11.4);
+    return side(0, l.away, tc.away, tc.awayInk, 1, 0) + side(134, l.home, tc.home, tc.homeInk, 0, 1) +
+      '<div class="abs mid"><div class="abs time" style="font-size:' + size(t, 72, 7.8, 3) + 'rem">' + esc(t) + '</div><div class="abs lead"><div class="abs top slab">Winning now</div>' + disc(p) +
+      '<div class="abs who" style="font-size:' + size(name, 71, 17, 6) + 'rem">' + esc(name) + '</div><div class="abs amt slab" style="font-size:' + size(cash, 70, 9.4, 4, true) + 'rem">' + cash + "</div></div>" + out + "</div>";
+  }
+  // The board gets the longer turn, since finding your squares takes a while.
+  var BOARD_SECS = 25, NEXT_SECS = 15, nextOn = false, since = +new Date();
+  function turn(on) { nextOn = on; since = +new Date(); $("next").className = on ? "abs on" : "abs"; }
+  setInterval(function () { if (!nextWorks()) { turn(false); return; } if (!showing && new Date() - since > (nextOn ? NEXT_SECS : BOARD_SECS) * 1000) turn(!nextOn); }, 1000);
   // Text is measured to fit, so measure again once the real fonts arrive. The timers cover browsers that can't say when.
   function refit() { sizes = {}; if (s) draw(null); }
   if (document.fonts && document.fonts.load) { document.fonts.load('800 20px "Barlow Condensed"').then(refit, refit); document.fonts.load('400 20px "Alfa Slab One"').then(refit, refit); }
@@ -208,6 +244,8 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#17142e;font-family:
       if (!old.locked && s.locked) { spin = 1; draw(old); reveal(); }
       else if (old.locked && !s.locked) { clearInterval(spin); spin = 0; draw(old); }
       else draw(old);
+      // Somebody scored: go back to the board to show the new winning square.
+      if (old.square !== s.square) turn(false);
       // Celebrate only what we just saw happen, not old news after a reload.
       if (s.locked && old.locked) for (i = 0; i < 4; i++) if (!old.results[i].done && s.results[i].done) queue.push(s.results[i]);
       celebrate();
