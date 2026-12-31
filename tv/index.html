@@ -38,6 +38,11 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#17142e;font-family:
 .c.pop{animation:drop .6s ease-out}
 /* Once a square is winning, only its row and column stay in full color. A white wash works in browsers without color-mix. */
 .c.soft{background-image:linear-gradient(rgba(255,255,255,.52),rgba(255,255,255,.52))}
+/* Quarters already won look like raised tiles: light top edge, dark bottom edge, dark outline and a shadow. */
+.c.past{z-index:3;overflow:visible;box-shadow:inset 0 .4rem 0 rgba(255,255,255,.65),inset 0 -.6rem 0 rgba(23,20,46,.32),0 0 0 .4rem #17142e,0 .9rem 1.2rem .3rem rgba(23,20,46,.55)}
+.c.past i{top:-.4rem;right:-.4rem;font-size:2.8rem;line-height:2.9rem;padding:0 .9rem;font-weight:800;color:#ffd23f;border-radius:0 .8rem 0 .8rem}
+.c.past img{top:.9rem}.c.past b{line-height:4rem}
+.c.win i{background:#ffd23f;color:#17142e}
 .c.win{background:#17142e!important;color:#ffd23f;z-index:5;box-shadow:0 0 0 .7rem #ffd23f,0 0 0 1.1rem #17142e;animation:win 1.6s ease-in-out infinite}
 @keyframes win{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 /* While squares are for sale the board narrows to make room for the QR code. */
@@ -199,8 +204,8 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#17142e;font-family:
     for (i = 0; i < 4; i++) if (s.results[i].idx !== null) tags[s.results[i].idx] = (tags[s.results[i].idx] ? tags[s.results[i].idx] + " " : "") + SQ.QS[i];
     for (i = 0; i < 100; i++) {
       p = by[s.cells[i]]; el = els[i];
-      cls = "c" + (i === sq ? " win" : sq !== null && !tags[i] && i % 10 !== sq % 10 && Math.floor(i / 10) !== Math.floor(sq / 10) ? " soft" : "") + (old && old.code === s.code && p && !old.cells[i] ? " pop" : "");
-      html = (p ? img(p.icon) + '<b style="' + (tags[i] && !join ? "top:1.1rem;" : "") + "font-size:" + (join ? size(p.name, 10.8, 2.6, 1.8) : size(p.name, 11.3, 3.2, 2.2)) + 'rem">' + esc(p.name) + "</b>" : i === sq ? '<b style="left:0;right:0;text-align:center;font-size:3.2rem">Unsold</b>' : "") + (tags[i] ? "<i>" + tags[i] + "</i>" : "");
+      cls = "c" + (tags[i] ? " past" : "") + (i === sq ? " win" : sq !== null && !tags[i] && i % 10 !== sq % 10 && Math.floor(i / 10) !== Math.floor(sq / 10) ? " soft" : "") + (old && old.code === s.code && p && !old.cells[i] ? " pop" : "");
+      html = (p ? img(p.icon) + '<b style="' + (tags[i] && !join ? "top:2.1rem;" : "") + "font-size:" + (join ? size(p.name, 10.8, 2.6, 1.8) : size(p.name, 11.3, 3.2, 2.2)) + 'rem">' + esc(p.name) + "</b>" : i === sq ? '<b style="left:0;right:0;text-align:center;font-size:3.2rem">Unsold</b>' : "") + (tags[i] ? "<i>" + tags[i] + "</i>" : "");
       if (el.className !== cls) el.className = cls; el.style.backgroundColor = p ? SQ.color(p.color) : ""; put(el, html);
     }
     if (join) {
