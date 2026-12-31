@@ -235,7 +235,7 @@ function form() {
   if (back) $("go").textContent = "Go to my squares"; else total();
 }
 $("pick").onchange = () => { $("jerr").textContent = ""; form(); if (!$("typed").hidden) $("first").focus(); };
-const fold = (id, title, body) => `<details data-fold="${id}" ${folds.has(id) ? "open" : ""}><summary>${title}</summary><div>${body}</div></details>`, folds = new Set();
+const fold = (id, title, body) => `<details data-fold="${id}" ${folds.has(id) ? "open" : ""}><summary>${title}</summary><div>${body}</div></details>`, folds = new Set(["board"]);
 $("rest").addEventListener("toggle", (e) => { const f = e.target.dataset.fold; if (f) e.target.open ? folds.add(f) : folds.delete(f); }, true);
 function payCard(me) {
   const o = s.me.cost - s.me.paid; if (o <= 0 || me.admin) return "";
