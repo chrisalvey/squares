@@ -22,6 +22,7 @@ h1,h2,h3{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line
 h1{font-size:30px;margin:12px 0 8px}h2{font-size:22px;margin:30px 0 10px}h3{font-size:22px;margin:0 0 8px}
 p{margin:0 0 12px}.dim{color:var(--dim)}
 .btn{display:block;width:100%;background:var(--gold);color:var(--ink);border:0;border-radius:12px;min-height:52px;padding:8px 18px;font-weight:800;font-size:21px}
+.pair .btn{font-size:19px;padding:8px 4px}
 .btn:disabled{opacity:.5}.btn.alt{background:none;border:2px solid currentColor;color:inherit}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 .ghost{background:none;border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:700;white-space:nowrap}
@@ -263,7 +264,7 @@ function draw() {
     h += `<div class="you">${face(me)}<div><h2>${esc(me.name)}, you have ${words(me.n, "square")}</h2>${s.locked ? "" : `<p>You're all set. You'll get your numbers when the board locks.</p>`}</div></div>`;
     if (s.locked) h += `${near.length ? `<p style="margin:10px 0 0">You'd take the lead with: ${esc(near.join(", or "))}.</p>` : ""}<div class="chips" style="margin-top:12px">${mine.map((i) => [s.cols[i % 10], s.rows[Math.floor(i / 10)], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([a, b, i]) => `<span${i === s.square ? ' class="hot"' : ""}>${esc(l.away.abbr)} ${a}, ${esc(l.home.abbr)} ${b}</span>`).join("")}</div>`;
     h += payCard(me);
-    if (!s.locked) h += `<div class="row" style="margin-top:14px"><button class="btn alt" data-do="invite">Invite</button>${left ? `<button class="btn alt" data-do="more">Get more</button>` : ""}</div>`;
+    if (!s.locked) h += `<div class="row pair" style="margin-top:14px"><button class="btn alt" data-do="invite">Invite Other Players</button>${left ? `<button class="btn alt" data-do="more">Get More Squares</button>` : ""}</div>`;
   } else h += `<div class="note"><p>${s.locked ? "The board is locked, so you can't join this one." : "Every square is taken."} You can still follow along here.</p></div>`;
   if (s.locked) h += `<h2>Winners</h2><ul>${s.results.map((r, i) => { const p = by[r.to]; return `<li>${r.done && p ? face(p, 1) : ""}<span><b>${r.done && p ? esc(p.name) : SQ.QN[i]}</b><small>${r.done ? `${p ? SQ.QN[i] + ", " : ""}${esc(l.away.abbr)} ${r.score[0]}, ${esc(l.home.abbr)} ${r.score[1]}${p ? (r.owner ? "" : " (final square was unsold)") : r.q < 4 ? ". Unsold, so it rolls over" : ". Unsold, so the host decides"}` : r.extra ? `Includes ${money(r.extra)} rolled over` : "Not yet"}</small></span><span class="r">${money(r.cents)}</span></li>`; }).join("")}</ul>`;
   const sq = s.square ?? -1, H = (d, on) => `<div class="h${on ? " on" : ""}">${d}</div>`;
